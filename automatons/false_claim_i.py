@@ -94,6 +94,7 @@ class FalseClaimTypeI:
         assert 0. <= trust <= 1.0 
         assert type(prg) in {MethodType,FunctionType}
         assert type(constant_trust) == bool  
+        assert claimant.l_intrp.label_seq == subject.l_intrp.label_seq 
 
         self.claimant = claimant
         self.subject = subject  
