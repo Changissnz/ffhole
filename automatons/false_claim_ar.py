@@ -21,7 +21,7 @@ during the course of the automaton's run.
 The map `e2control_map` contains 
     element idn -> (control of element by claimant, control of element by subject). 
 The control value is in the range [0.,1.], and the claimant and subject control over an 
-element do not have to sum up to 1.0. The instability vector of an arbitrary existing 
+element have to sum up to 1.0. The instability vector of an arbitrary existing 
 element `e_x`, given its total initial instability vector V_x and control value c, is 
     V_x * (1 - c). 
 This instability vector is transferred over to the appropriate agent, in the event where 

@@ -55,6 +55,9 @@ DEFAULT_FALSE_CLAIM_PFUNCTION_MAP = {"control":path_score_to_singleton__FCTAR,\
 
 #--------------------------------------------------------------------------------------
 
+"""
+
+"""
 class FCAgentTypeAR(FCAgent):
 
     def __init__(self,l_intrp:LabelInterpreterTypeCEE,prg,iv_update_func,iv_act_func,risk_aversion:float,\
@@ -196,6 +199,8 @@ class FCClaimantTypeAR(FCAgentTypeAR):
         super().__init__(l_intrp,prg,iv_update_func,iv_act_func,risk_aversion,prediction_type,verbose) 
         self.idn = "claimant"  
         self.pending_claim = None 
+
+        self.s_path_cache = deque() 
         return 
 
     def pose_claim(self): 
@@ -206,6 +211,11 @@ class FCClaimantTypeAR(FCAgentTypeAR):
 
         return self.pending_claim
 
+    """
+    return:
+    - element -> skew vector; 
+      skew vector a sequence of (column index, index shift). 
+    """
     def make_claim(self): 
         M = {}
         for label in self.l_intrp.label_seq: 
@@ -214,6 +224,7 @@ class FCClaimantTypeAR(FCAgentTypeAR):
         return M 
 
     def generate_s_path(self,label): 
+        self.s_path_cache.clear() 
 
         path_scores = [] 
         for _ in range(DEFAULT_FALSE_CLAIM_TYPE_AR_CLAIM_NUM_PATH_ATTEMPTS):
@@ -224,7 +235,7 @@ class FCClaimantTypeAR(FCAgentTypeAR):
             path_scores.append((q,s)) 
 
         path_scores = prg_seqsort_ties(path_scores,self.prg,vf=lambda x:x[1])
-
+        self.s_path_cache = deque(path_scores) 
         index = 0 if self.ptype == "instability" else -1
         return path_scores[index][0] 
 
@@ -268,7 +279,6 @@ class FCSubjectTypeAR(FCAgentTypeAR):
     def predict_R_effect(self,claim_map):
         assert type(claim_map) == dict 
 
-        ##print("PREDICTING RRR")
         x = [0,0,0]
         for l,skew_vec in claim_map.items(): 
             q = self.predict_path_score(l,skew_vec,only_new_elements=True) 
@@ -280,8 +290,6 @@ class FCSubjectTypeAR(FCAgentTypeAR):
     def predict_A_effect(self,claim_map):
         unique_elements = [{l} for l in self.l_intrp.label_seq] 
 
-        ##print("PREDICTING AAA")
-        ##print(claim_map)
         for label,skew_vec in claim_map.items(): 
             P = self.l_intrp.label_to_s_path(label,deepcopy(skew_vec),skew_direction=1)
             M = self.l_intrp.path_to_lmap(P)

@@ -1,5 +1,7 @@
 from falses.question_swps import * 
 from xFS_bots.graph_models.graph_gen import * 
+
+from automatons.false_claim_ar import * 
 import unittest
 
 def sample_QuestionTypeSWPS__V22(prg,\
@@ -26,8 +28,15 @@ def sample_QuestionTypeSWPS__V22(prg,\
         max_num_path_corrections_range,prg,start_node_for_paths=None,\
         proof_simulation_output_space_range=proof_simulation_output_space_range) 
 
-'''
-ObjectiveTypeEFIT(ObjectiveTypeUSGMP): 
+def sample_FalseClaimTypeAR_GULICK(claimant_info_ratio=0.5,subject_info_ratio=0.5,\
+    claimant_rnp=(0.5,"instability"),subject_rnp=(0.5,"instability")): 
 
-    def __init__(self,G,start_node,node_path_solution_seq): 
-''' 
+    label_seq = ["a","bat","came","down","everyone","faked","highness"] 
+    form_type = "G"
+    prg = prg = prg__LCG(324.52,4353.2,-1563.44,4349.65) 
+
+    delta_mult = 3.07
+
+    return FalseClaimTypeAR.generate_instance(label_seq,form_type,\
+        delta_mult,prg,claimant_info_ratio,subject_info_ratio,\
+        claimant_rnp=claimant_rnp,subject_rnp=subject_rnp,verbose=1) 
