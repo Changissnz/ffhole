@@ -14,5 +14,5 @@ A series of algorithms that model the means and effects of false feedbacks.
     - [tested] Type SP: Secret Preservation  
 - [pending] False Claim 
     - [tested] Type I: Interpretive 
-    - [pending] Type AR: Action-Relational 
+    - [tested] Type AR: Action-Relational 
     - [pending] Type S: Speculative 

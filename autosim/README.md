@@ -1,4 +1,4 @@
-Folder contains code to run PRNGs for solution searchs on False Feedback problems. 
+Folder contains code to run PRNGs for solution searches on False Feedback problems. 
 Design is essentially that from the project `xFS_bots`. See 
 
 - [the Github link](https://github.com/changissnz/xfs) and/or  

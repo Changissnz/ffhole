@@ -141,10 +141,16 @@ new elements, the ones formed through multi-labels of the current <LabelInterpre
 A `subject`'s decision to act or react to C_m is based on its variable<risk_aversion>, as 
 well as its predictions on the values of "instability" XOR "control" from (action,reaction) to C_m. 
 
+NOTE: to avoid elongated computation from complexity of elements, method<limit_elements> called 
+      to reset base elements to a subset of the current elements, when the size of the current 
+      elements exceeds DEFAULT_FALSE_CLAIM_TYPE_AR_MAX_ELEMENTS. 
+
 ------------------------------------------------------------------------------------------------
 agent_info_ratio := (r_0,r_1), r_i in [0.,1.]. Ratio values specify the number of instability and 
                 control values over the elements the claimant and subject respectively have. 
 """  
+# NOTE: over an extensive number of iterations, this automaton is substantially slower than 
+#       False Claim Type I. 
 class FalseClaimTypeAR: 
 
     def __init__(self,C:FCClaimantTypeAR,S:FCSubjectTypeI,I:AGChainedLabelInterpreterTypeCEE,\
@@ -200,8 +206,18 @@ class FalseClaimTypeAR:
             M_c[q_] = d 
             M_s[q_] = d_ 
             self.e2control_map[q_] = (d,d_)  
-
         return
+
+    def set_prg(self,agent:str,prg):
+        assert agent in {"claimant","subject","intermediary"} 
+        assert type(prg) in {MethodType,FunctionType}
+
+        if agent == "claimant": 
+            self.claimant.prg = prg 
+        elif agent == "subject": 
+            self.subject.prg = prg 
+        else: 
+            self.prg = prg 
 
     def set_verbosity(self,verbosity): 
         assert type(verbosity) == int and verbosity in {0,1,2}, "got {}".format(verbosity)
