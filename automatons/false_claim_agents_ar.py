@@ -30,7 +30,7 @@ def path_score_to_singleton__FCTAR(pscore,risk_aversion):
     risk = 1.0 - risk_aversion
 
     x = pscore[0] + (pscore[1] * risk)
-    return x / pscore[2] 
+    return round(x / pscore[2],5) 
 
 """
 similar to the above function, except substitutes unknown values 
@@ -47,7 +47,7 @@ def path_score_to_singleton_type_MS__FCTAR(pscore,mean_value,risk_aversion):
         return 0. 
 
     risk = 1.0 - risk_aversion
-    return pscore[0] + (pscore[1] * risk * mean_value) 
+    return round(pscore[0] + (pscore[1] * risk * mean_value),5) 
 
 # prediction function map 
 DEFAULT_FALSE_CLAIM_PFUNCTION_MAP = {"control":path_score_to_singleton__FCTAR,\
@@ -156,7 +156,7 @@ class FCAgentTypeAR(FCAgent):
                 continue 
             c += q 
         
-        return c,unknowns,num_elements  
+        return round(c,5),unknowns,num_elements  
 
     def condense_path_score(self,pscore):
         F = DEFAULT_FALSE_CLAIM_PFUNCTION_MAP[self.ptype] 
@@ -180,7 +180,7 @@ class FCAgentTypeAR(FCAgent):
         for x in element: 
             if x not in D: return None 
             c += D[x] 
-        return c / denominator
+        return round(c / denominator,5) 
 
 
 """
@@ -274,6 +274,8 @@ class FCSubjectTypeAR(FCAgentTypeAR):
 
         # 1 for action, -1 for reaction 
         self.action_sequence = [] 
+        # (action score, reaction score,?take risk?)
+        self.current_prediction = None 
         return 
 
     def predict_R_effect(self,claim_map):
@@ -331,12 +333,14 @@ class FCSubjectTypeAR(FCAgentTypeAR):
 
         if self.verbose: print("-- subject output of {}, risk aversion {}".format(d,self.risk_aversion))
 
+        take_risk = bool(d >= self.risk_aversion) 
         # take risk, do the opposite 
-        if d >= self.risk_aversion: 
+        if take_risk: 
             if self.verbose: print("-- subject takes risk.")
             q = q * -1 
         else:
             if self.verbose: print("-- subject does not take risk.")
 
         self.action_sequence.append(q) 
+        self.current_prediction = (a,r,take_risk) 
         return q 

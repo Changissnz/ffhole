@@ -15,7 +15,7 @@ NOTE: see file<automatons.false_claim_i> for more details.
     (I) Agent Control Over Element and Instability Vectors 
 
 This automaton, as in False Claim Type Interpretive, focuses on the metric of instability 
-accumulated by the `claimant` and `subject`. Their objectives are to minimize instability 
+accumulated by the `claimant` and `subject`. Each of them are to minimize their own instability 
 during the course of the automaton's run. 
 
 The map `e2control_map` contains 
@@ -103,8 +103,8 @@ starting column index and an ending column index of exactly one label, that is, 
 element in {l_0,l_1,l_2,l_3,l_4}. The column indices in between can be multi-labels. Just as 
 in False Claim Type I, multi-labels result in new elements. All elements of {l_0,l_1,l_2,l_3,l_4} 
 are present as starting column indices. The subset of elements in {l_04,l_14,l_24,l_34,l_44} that 
-are not present (excluding multi-labels) at the end indices are the "imbalance". Their instability 
-vectors are transferred over, according to the control values of `e2control_map`. 
+are not present (excluding multi-labels) at the end indices is the "imbalance". Their instability 
+vectors are transferred over to the agents, according to the control values of `e2control_map`. 
 
 NOTE: instability from "imbalance" is not considered in the predictive analytics by any 
 <FCAgentTypeAR>.
@@ -196,10 +196,10 @@ class FalseClaimTypeAR:
         M_s = dict()
         for q_ in elements: 
             d = round(float(prg_decimal(prg_,[0.,1.])),5) 
+            d_ = round(1. - d,5)
             M_c[q_] = d 
-            M_s[q_] = 1. - d 
-
-            self.e2control_map[q_] = (d,1. - d) 
+            M_s[q_] = d_ 
+            self.e2control_map[q_] = (d,d_)  
 
         return
 
@@ -387,10 +387,15 @@ class FalseClaimTypeAR:
         if info_type == "control": 
             F = lambda x: self.control_of_element(x)[index]
         else: 
-            F = lambda x: round(float(np.sum(self.element_instability_vectors(x)[index])),5) 
-
+            #F = lambda x: round(float(np.sum(self.element_instability_vectors(x)[index])),5) 
+            def F(x): 
+                y = self.element_instability_vectors(x)[index]
+                print("YYY: ",y) 
+                return round(float(np.sum(y)),5) 
         D = {q_:F(q_) for q_ in q0} 
-        ##print("DX: ",D)
+
+        print("AEEE: ",elements,agent_idn,info_type) 
+        print("DX: ",D)
         A = self.claimant if agent_idn == "claimant" else \
             self.subject
         A.add_info(D,info_type) 
@@ -458,8 +463,11 @@ class FalseClaimTypeAR:
             q = self.e2control_map[x_]
             c[0] += q[0]
             c[1] += q[1] 
-        
-        self.e2control_map[element]  = (c[0] / len(x),c[1] / len(x)) 
+
+        c0 = round(c[0] / len(x),5)
+        c1 = round(c[1] / len(x),5)
+
+        self.e2control_map[element]  = (c0,c1) 
         return self.e2control_map[element] 
 
     #----------------------------------------------------------------------
@@ -469,6 +477,7 @@ class FalseClaimTypeAR:
         return merge_two_prgs(prg_,self.subject.prg,sub)
     
 
+    # NOTE: base elements do not have 0-instability. 
     @staticmethod 
     def generate_instance(label_seq,form_type,delta_mult,prg,\
         claimant_info_ratio,subject_info_ratio,claimant_rnp=(0.5,"control"),\
@@ -479,7 +488,7 @@ class FalseClaimTypeAR:
         assert type(delta_mult) in {int,float}
         assert verbose in {0,1,2}
 
-        c2w_map = {l:0. for l in label_seq} 
+        c2w_map = {l:float(round(prg_decimal(prg,[0.,1.]),5)) for l in label_seq} 
         cl_intrp = AGChainedLabelInterpreterTypeCEE(c2w_map,prg,form_type,maintain_constant_dim=True)
 
         num_lcgs = modulo_in_range(int(prg()),[3,7]) 
