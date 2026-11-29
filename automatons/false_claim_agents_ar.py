@@ -55,9 +55,6 @@ DEFAULT_FALSE_CLAIM_PFUNCTION_MAP = {"control":path_score_to_singleton__FCTAR,\
 
 #--------------------------------------------------------------------------------------
 
-"""
-
-"""
 class FCAgentTypeAR(FCAgent):
 
     def __init__(self,l_intrp:LabelInterpreterTypeCEE,prg,iv_update_func,iv_act_func,risk_aversion:float,\

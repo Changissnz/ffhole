@@ -387,15 +387,9 @@ class FalseClaimTypeAR:
         if info_type == "control": 
             F = lambda x: self.control_of_element(x)[index]
         else: 
-            #F = lambda x: round(float(np.sum(self.element_instability_vectors(x)[index])),5) 
-            def F(x): 
-                y = self.element_instability_vectors(x)[index]
-                print("YYY: ",y) 
-                return round(float(np.sum(y)),5) 
+            F = lambda x: round(float(np.sum(self.element_instability_vectors(x)[index])),5) 
+        
         D = {q_:F(q_) for q_ in q0} 
-
-        print("AEEE: ",elements,agent_idn,info_type) 
-        print("DX: ",D)
         A = self.claimant if agent_idn == "claimant" else \
             self.subject
         A.add_info(D,info_type) 

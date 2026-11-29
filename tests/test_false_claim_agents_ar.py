@@ -12,6 +12,7 @@ class FCAgentTypeARMethods(unittest.TestCase):
     def test__FCClaimantTypeAR__generate_s_path(self): 
         # case: instability measure, choose min 
         F = sample_FalseClaimTypeAR_GULICK()
+        F.set_verbosity(0) 
 
         C = F.claimant
         q = C.generate_s_path(3)
@@ -26,6 +27,7 @@ class FCAgentTypeARMethods(unittest.TestCase):
 
         # case: control measure, choose max 
         F2 = sample_FalseClaimTypeAR_GULICK(claimant_rnp=(0.5,"control")) 
+        F2.set_verbosity(0) 
 
         C2 = F2.claimant
         q2 = C2.generate_s_path(3)
@@ -63,6 +65,8 @@ class FCAgentTypeARMethods(unittest.TestCase):
         
         # subcase: first timestamp 
         F = sample_FalseClaimTypeAR_GULICK()
+        F.set_verbosity(0) 
+
         C_m = F.claimant.pose_claim() 
         S = F.subject 
 
@@ -100,6 +104,8 @@ class FCAgentTypeARMethods(unittest.TestCase):
     def test__FCSubjectTypeAR__respond_to_claim__case_1(self):
         # subcase 1  
         F = sample_FalseClaimTypeAR_GULICK()
+        F.set_verbosity(0) 
+
         for _ in range(5): 
             next(F) 
 
@@ -111,6 +117,8 @@ class FCAgentTypeARMethods(unittest.TestCase):
 
         # subcase 2 
         F2 = sample_FalseClaimTypeAR_GULICK(subject_rnp=(1.0,"control")) 
+        F2.set_verbosity(0) 
+
         for _ in range(5): 
             next(F2) 
         S2 = F2.subject 
@@ -118,6 +126,8 @@ class FCAgentTypeARMethods(unittest.TestCase):
         p2 = S2.current_prediction
         assert p2 == (0.44007, 0.36013, False)
         assert S2.action_sequence[-1] == 1 
+
+        assert round(S2.mean_known_instability,5) == 0.00391, "got {}".format(S2.mean_known_instability)
 
 if __name__ == '__main__':
     unittest.main()
