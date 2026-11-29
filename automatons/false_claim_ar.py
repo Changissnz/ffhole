@@ -469,6 +469,10 @@ class FalseClaimTypeAR:
     def tri_prng(self): 
         prg_ = merge_two_prgs(self.prg,self.claimant.prg,add)
         return merge_two_prgs(prg_,self.subject.prg,sub)
+
+    def agent_scores(self): 
+        return (round(self.claimant.cumulative_instability,5),\
+            round(self.subject.cumulative_instability,5))
     
 
     # NOTE: base elements do not have 0-instability. 
