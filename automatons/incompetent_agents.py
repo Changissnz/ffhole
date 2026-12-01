@@ -115,6 +115,19 @@ class IncompetentAgentGroupTypeDEGD:
         self.init_agents(incon_func,uncertainty_sim,prg_seq,certainty_delta_seq)
         return 
 
+    def __len__(self): 
+        return len(self.agents) 
+
+    def set_prg(self,prg_map:dict):
+        assert type(prg_map) == dict 
+        m0,m1 = min(prg_map),max(prg_map) 
+
+        assert 0 <= m0 <= m1 < len(self.agents) 
+
+        for k,v in prg_map.items(): 
+            self.agents[k].prg = v 
+        return 
+
     def init_agents(self,incon_func,usim,prg_seq,certainty_delta_seq):
 
         self.agents.clear() 

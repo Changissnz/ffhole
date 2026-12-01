@@ -1,5 +1,6 @@
 from .fc_sim import * 
 from .fe_sim import * 
+from .fi_sim import * 
 import time 
 
 def run_solution_searcher(S):
