@@ -1,4 +1,5 @@
 from .false_question_agents_dd import * 
+from .extraneous import * 
 
 DEFAULT_FQDD_QUESTION_NODEPATH_SOLUTION_SIZE_RANGE = [2,8] 
 DEFAULT_FQDD_QUESTION_MAX_NUM_PATH_CORRECTION_RANGE = [2,8] 
@@ -137,8 +138,17 @@ class FalseQuestionTypeDD:
     """
     sets PRNG for subject 
     """
-    def set_prg(self,prg): 
-        self.fs.load_prg(prg)
+    def set_prg(self,agent_idn:str,prg): 
+        assert agent_idn in {"subject","swarm"}
+
+        if agent_idn == "subject":
+            self.fs.load_prg(prg)
+        else: 
+            prng_seq = DEFAULT_K_STACKED_LCGS(len(self.fas),prg)
+
+            V = sorted(self.fas.swarm_agent_map.keys())
+            prng_map = {v:prng_seq[i] for (i,v) in enumerate(V)}
+            self.fas.set_prg(prng_map) 
         return 
 
     """

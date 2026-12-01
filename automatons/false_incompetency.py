@@ -1,5 +1,5 @@
 from .incompetent_agents import * 
-from morebs2.numerical_generator import prg_to_LCG_stack
+from .extraneous import * 
 
 # NOTE: used specifically for False Incompetency 
 def summarize_boolean_action_map(idn_to_boolvec,selected_indices): 
@@ -84,9 +84,8 @@ class FalseIncompetency:
 
         l = len(self.igroup) 
         prng_map = {}
-        for i in range(l): 
-            x = modulo_in_range(int(prg()),[3,6])
-            prng_map[i] = prg_to_LCG_stack(prg,x,[add,sub,mul]) 
+        prng_seq = DEFAULT_K_STACKED_LCGS(l,prg) 
+        prng_map = {i:prng_seq[i] for i in range(l)}
         self.igroup.set_prg(prng_map)   
 
     def exec_next_demand(self):

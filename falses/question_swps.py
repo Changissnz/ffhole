@@ -118,4 +118,8 @@ class QuestionTypeSWPS:
 
         autocorrect_ratio = zero_div(P.current_ac_units,len(pf) - 1,0)  
 
+        # NOTE: in the case where ratio > 1.0 (takes contra path)
+        if autocorrect_ratio > 1.0:
+            autocorrect_ratio = 1.0 
+            
         return pf,score,autocorrect_ratio

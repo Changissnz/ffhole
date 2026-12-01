@@ -120,6 +120,7 @@ class IncompetentAgentGroupTypeDEGD:
 
     def set_prg(self,prg_map:dict):
         assert type(prg_map) == dict 
+        for v in prg_map.values(): assert type(v) in {MethodType,FunctionType}
         m0,m1 = min(prg_map),max(prg_map) 
 
         assert 0 <= m0 <= m1 < len(self.agents) 

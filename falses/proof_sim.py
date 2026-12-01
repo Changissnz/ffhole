@@ -32,6 +32,9 @@ class ObjectiveTypeUSGMP:
     def head(self): 
         return self.node_path_soln[0].head() 
 
+    """
+    objective: minimize output value (path difference) 
+    """
     def score_path(self,ext_path): 
         assert type(ext_path) == NodePath
 

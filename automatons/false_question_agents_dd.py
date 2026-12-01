@@ -11,7 +11,7 @@ class FQAgent:
         self.num_iterations = 0 
 
     def update_error_term(self,autocorrect_ratio):
-        assert 0. <= autocorrect_ratio <= 1.
+        assert 0. <= autocorrect_ratio <= 1., "got {}".format(autocorrect_ratio)
 
         q = (self.error_term * self.num_iterations) + autocorrect_ratio
         self.num_iterations += 1 
@@ -102,6 +102,7 @@ class FQAgentSwarm:
     def __init__(self,swarm_agent_map:dict,swarm_graph:defaultdict,max_agent_actions_per_round):  
         assert type(swarm_agent_map) == dict and type(swarm_graph) == defaultdict 
         assert set(swarm_agent_map.keys()) == set(swarm_graph.keys())
+        for v in swarm_agent_map.values(): assert type(v) == FQSwarmAgent
         assert graph_component_size(swarm_graph) == 1 
 
         self.swarm_agent_map = swarm_agent_map 
@@ -122,6 +123,17 @@ class FQAgentSwarm:
             self.collective_prg = merge_two_prgs(self.collective_prg,prg2,operator) 
 
         self.agent_action_ctr_map = defaultdict(int) 
+        return 
+
+    def __len__(self):
+        return len(self.swarm_agent_map)
+
+    def set_prg(self,prg_map:dict):
+        assert type(prg_map) == dict 
+        for v in prg_map.values(): assert type(v) in {MethodType,FunctionType}
+    
+        for k,v in prg_map.items(): 
+            self.swarm_agent_map[k].prg = v 
         return 
 
     def active_neighbor_agents(self,a_idn):
