@@ -5,3 +5,6 @@ Design is essentially that from the project `xFS_bots`. See
 - the [PyPI link](https://pypi.org/project/xFS-bots/)
 
 for more information on that. 
+
+NOTE: refactoring for code in this file highly probable, due to duplicate/similar 
+      code functions per problem. 
