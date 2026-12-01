@@ -79,7 +79,7 @@ class FalseIncompetency:
         assert type(prg) in {MethodType,FunctionType}
 
         if agent_idn == "demander": 
-            self.demander = prg 
+            self.demander.prg = prg 
             return 
 
         l = len(self.igroup) 
