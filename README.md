@@ -5,6 +5,25 @@
 
 A series of algorithms that model the means and effects of false feedbacks. 
 
+## Characteristic of Code Infrastructure 
+
+All of these false feedback algorithms rely on pseudo-random number generators (PRNG) for agent 
+operation. As per the design of these bots, the searches for an agent role's best solution 
+can be done through a constrained brute-force approach. Search process iterates through 
+a sequence of PRNGs, collecting the score for agent performance after every processing. 
+
+This characteristic is identical to the bots found in project `xFS`. See these links for 
+more information: 
+- [the Github link](https://github.com/changissnz/xfs) and/or  
+- the [PyPI link](https://pypi.org/project/xFS-bots/)
+
+These bots can certainly be modified and extended to be more amenable for machine-learning 
+purposes. But the application for problems such as in `ffhole` and `xFS` would have to be 
+found first, obviously. Also, there are the questions of "human interest" and "capital allocation", 
+which actually are the last things the hard science behind scientific software would elucidate 
+on; a large language model, on the other hand, can offer plenty of opinions on these two 
+topics. 
+
 ## Series 
 
 - [tested] False Entry  
