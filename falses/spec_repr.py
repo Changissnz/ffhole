@@ -6,5 +6,5 @@ from xFS_bots.quant.cnf_fog import *
 """
 class SpeculationReprTypeUSG: 
 
-    def __init__(self):
+    def __init__(self,npath):
         return 

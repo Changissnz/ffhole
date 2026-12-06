@@ -1,12 +1,7 @@
 from .dag_secret import * 
 from .static_prng_functions import * 
-##from seqbuild.intigers.mod_prng import * 
-##from morebs2.numerical_generator import prg_safe_uniform_partition_sequence,\
-##    prg__constant,prg__single_to_nvec,wrap_ranged_modulo_over_generator
 from morebs2.numerical_generator import prg_safe_uniform_partition_sequence,\
     prg__constant,wrap_ranged_modulo_over_generator
-##from morebs2.measures import zero_div,zero_div_
-##from operator import sub,mul
 
 #----------------------------------------- variables + functions used for <ffhole>'s 
 # defined Action Graph, directed acyclic graphs extended with linear threshold functions 
