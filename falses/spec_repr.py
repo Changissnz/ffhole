@@ -1,25 +1,99 @@
 from xFS_bots.graph_models.graph_gen_v2 import * 
 from xFS_bots.quant.cnf_mask import * 
 from xFS_bots.quant.cnf_fog import * 
+from xFS_bots.graph_models.path_induction_v2 import * 
+
+DEFAULT_SPECREPR_MASK_NODESIZE_RANGE = [200,851] 
+DEFAULT_SPECREPR_MASK_PARTSIZE_RANGE = [10,16] 
+
+DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE = [0.18,0.6]
+DEFAULT_SPECREPR_MASK_SG_CONN_RANGE = [0.12,0.23]  
+
+DEFAULT_SPECREPR_FOG_NODESIZE_RANGE = [50,101]
+DEFAULT_SPECREPR_FOG_SG_NODESIZE_RANGE = [10,20] 
 
 """
 """
 class SpeculationReprTypeUSGFM: 
 
-    def __init__(self,npath:NodePath,G:defaultdict):
-        assert type(npath) == NodePath
-        assert type(G) in {defaultdict,type(None)}
-
-        self.npath = npath 
-        self.G = G 
-        return 
-
-    @staticmethod
-    def generate_CNFFog():
-
-
-        return -1 
+    # NOTE: does not check parameters of CNFGraphFog|CNFGraphMask.
+    def __init__(self,S,prg): 
+        assert type(S) in {CNFGraphFog,CNFGraphMask}        
+        assert type(prg) in {MethodType,FunctionType} 
+        self.S = S 
+        self.prg = prg
 
     @staticmethod
-    def generate_CNFMask(): 
-        return -1 
+    def generate_CNFFog(prg): 
+        num_nodes = modulo_in_range(int(prg()),DEFAULT_SPECREPR_FOG_NODESIZE_RANGE)
+        nodeseq = [i for i in range(num_nodes * 2)] 
+
+        prg_ = prg__single_to_int(prg)
+        nodeseq_ = prg_choose_n(nodeseq,num_nodes,prg_,is_unique_picker=True)
+        W = [1] * (len(nodeseq_) - 1)
+        npath = NodePath.preload(nodeseq_,W)
+
+        return CNFGraphFog(npath,is_dsg=False,\
+            sg_nodesize_range=DEFAULT_SPECREPR_FOG_NODESIZE_RANGE,\
+            edge_conn_range=DEFAULT_SPECREPR_MASK_SG_CONN_RANGE,prg=prg)
+
+    @staticmethod
+    def generate_CNFMask(prg):
+        assert type(prg) in {MethodType,FunctionType} 
+
+        # generate the graph 
+        num_nodes = modulo_in_range(int(prg()),DEFAULT_SPECREPR_MASK_NODESIZE_RANGE)
+        partition_size = modulo_in_range(int(prg()),DEFAULT_SPECREPR_MASK_PARTSIZE_RANGE)
+        is_uniform_part = True 
+        is_dsg = False  
+        edge_conn_range = round(modulo_in_range(prg(),\
+            DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE),5)
+
+        sg2sg0 = round(modulo_in_range(prg(),\
+            DEFAULT_SPECREPR_MASK_SG_CONN_RANGE),5)
+        sg2sg1 = round(modulo_in_range(prg(),\
+            DEFAULT_SPECREPR_MASK_SG_CONN_RANGE),5)
+        sg2sg_conn_ratios = [sg2sg0,sg2sg1]
+
+        J = GraphGenTypeCSG(num_nodes,partition_size,is_uniform_part,is_dsg,\
+            DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE,sg2sg_conn_ratios,prg) 
+        J.full_run() 
+
+        # choose a path through the chained subgraphs. 
+        full_induction = True 
+        X = PathInductionV2(dict(),J.G.dg,prg,num_paths_per_pair=2,full_induction=full_induction,\
+            max_search_size=2000,max_node_frequency_per_path=20)
+
+        q = J.sg_info_map[0]
+        q0_ = sorted(q[1]) 
+        j = int(prg()) % len(q0_) 
+        start_node_ = q0_[j]
+
+        X.add_subgraph_paths(q[0],start_node_)
+
+        for i in range(1,partition_size): 
+            q1 = J.sg_info_map[i][0]
+            q0 = J.sg_info_map[i-1][1] 
+            q = q1 | q0 
+
+            q0_ = sorted(q0) 
+            j = int(prg()) % len(q0_) 
+            start_node = q0_[j]
+
+            X.add_subgraph_paths(q,start_node) 
+
+        q = J.sg_info_map[partition_size-1]
+        q0_ = sorted(q[2]) 
+        j = int(prg()) % len(q0_) 
+        end_node = q0_[j]
+
+        ps = X.paths_between_nodes(start_node_,end_node,5,False)
+        i = int(prg()) % len(ps) 
+        P = ps[i] 
+
+        prior_conn = round(modulo_in_range(prg(),\
+            DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5) 
+        prior_potential = round(modulo_in_range(prg(),\
+            DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5)
+
+        return CNFGraphMask(P,J.G.dg,prior_conn,prior_potential,prg)  
