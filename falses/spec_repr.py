@@ -17,11 +17,73 @@ DEFAULT_SPECREPR_FOG_SG_NODESIZE_RANGE = [10,20]
 class SpeculationReprTypeUSGFM: 
 
     # NOTE: does not check parameters of CNFGraphFog|CNFGraphMask.
-    def __init__(self,S,prg): 
-        assert type(S) in {CNFGraphFog,CNFGraphMask}        
-        assert type(prg) in {MethodType,FunctionType} 
+    def __init__(self,S,i2l_map,prg): 
+        assert type(S) in {CNFGraphFog,CNFGraphMask}
         self.S = S 
-        self.prg = prg
+        self.prg = None
+        self.prg_ = None 
+        self.i2l_map = None 
+
+        self.set_prg(prg) 
+        self.preproc() 
+
+        # most recent speculation, represented as a stringized CNF expression.
+        self.recent_spec = None 
+
+    #---------------------------------------------------------------------
+
+    def preproc(self,i2l_map): 
+        q = self.S.npath.p 
+
+        # case: node-to-label map is None, every node in path assigned an 
+        #       integer label, starting from 0. 
+        if type(i2l_map) == type(None): 
+            i2l_map = dict() 
+
+            for i in len(q): 
+                i2l_map[i] = i   
+        else: 
+            assert type(i2l_map) in {dict} 
+            assert sorted(i2l_map.keys()) == [i for i in range(0,len(q))]
+        self.i2l_map = i2l_map
+        return 
+
+    def set_prg(self,prg): 
+        assert type(prg) in {MethodType,FunctionType} 
+        self.prg = prg 
+        return
+
+    #---------------------------------------------------------------------
+
+    """
+    main method #1.1 
+    """
+    def exec(self,save_to_mem:bool):
+        assert type(save_to_mem) == bool 
+        q = None 
+        if type(self.S) == CNFGraphFog: 
+            self.S.fog() 
+            q = self.S.cnf_form()
+        else: 
+            self.S.mask() 
+            q = self.S.to_cnf_expr()
+        
+        if save_to_mem:
+            self.recent_spec = q 
+        return q 
+
+    """
+    main method #1.2 
+    """
+    def exec_cmp(self,ext_prg): 
+        self.prg_ = self.prg 
+        self.prg = ext_prg 
+
+        q = self.exec(save_to_mem=False) 
+
+        self.set_prg(self.prg_) 
+        self.prg_ = None 
+        return self.recent_spec,q 
 
     @staticmethod
     def generate_CNFFog(prg): 
