@@ -7,11 +7,21 @@ class SpeculationChainTypeUSGFM:
         assert type(chain_prg) in {MethodType,FunctionType}
         self.S = SpeculationReprTypeUSGFM(S,None,prg)
         self.chain_prg = chain_prg 
-        self.scache = deque([self.S])  
-        self.squeue = deque() 
+        self.scache = deque()
+
+        self.squeue0 = deque()
+        self.squeue1 = deque([self.S])
+        self.squeue2 = deque()
+
+        self.inaccuracy = [0,0] 
+        self.fpos = 0 
+        self.fneg = 0 
 
     def exec(self,ext_prg): 
-        q = self.scache.popleft() 
+        self.process_false_paths_(False) 
+        self.process_false_paths_(True)
+
+        q = self.squeue1.popleft() 
 
         q.exec(True) 
         actual,got = q.exec_cmp(ext_prg)
@@ -20,6 +30,22 @@ class SpeculationChainTypeUSGFM:
         aseq = expr_string_to_setseq(actual)
         gseq = expr_string_to_setseq(got) 
         return self.cmp_expr_sequences(q,aseq,gseq)
+
+    def process_false_paths_(self,is_false_pos:bool):
+        assert type(is_false_pos) == bool 
+
+        X = self.squeue2 if is_false_pos else self.squeue0
+        s = 0 
+        while len(X) > 0: 
+            s += len(X.popleft()) 
+        
+        if is_false_pos: 
+            self.fpos += s 
+            return 
+        self.fneg += s 
+
+        return
+
 
     def cmp_expr_sequences(self,spec,actual_expr_seq,got_expr_seq): 
         assert type(spec) == SpeculationReprTypeUSGFM        
@@ -34,28 +60,39 @@ class SpeculationChainTypeUSGFM:
             nodeset0 = actual_expr_seq[i] 
             nodeset1 = got_expr_seq[i] 
 
-            D[i] = self.cmp_two_expr(f,l,nodeset0,nodeset1) 
+            s0 = set([int(q) for q in nodeset0])
+            s1 = set([int(q) for q in nodeset1]) 
+
+            if f == 0: 
+                self.add_false_PN_subgraph(nodeset0,False)
+            elif f == 2: 
+                self.add_false_PN_subgraph(nodeset1,True)
+            else: 
+                q,q1 = self.cmp_two_expr(f,l,s0,s1)                 
+                self.inaccuracy[0] += q1
+                self.inaccuracy[1] += 1 
+                D[i] = q  
         return D 
 
     """
     return: 
-    - [0] path decomposition for `nodeset1`,
-      [1] comparative errors of path decomposition w/ `nodeset0`:
-        false positive nodes, 
-        false negative nodes, 
-      [2] false positive paths, 
-      [3] false negative paths,
-      [4] falsity (0|1|2),
-      [5] label. 
+    - [0] 
+        [0] path decomposition for `nodeset1`,
+        [1] comparative errors of path decomposition w/ `nodeset0`:
+            false positive nodes, 
+            false negative nodes, 
+        [2] false positive paths, 
+        [3] false negative paths,
+        [4] falsity (0|1|2),
+        [5] label. 
+      [1] 
+        inaccuracy.
     """
     def cmp_two_expr(self,falsity,label,nodeset0,nodeset1):
         assert falsity in {0,1,2} 
 
-        s0 = set([int(q) for q in nodeset0])
-        s1 = set([int(q) for q in nodeset1]) 
-
-        c0,c1,c2,c3 = self.cmp_two_subgraphs(s0,s1)
-        return (c0,c1,c2,c3,falsity,label)
+        c0,c1,c2,c3,c4 = self.cmp_two_subgraphs(nodeset0,nodeset1)
+        return (c0,c1,c2,c3,falsity,label),c4 
 
     """ 
     nodeset0 := actual nodeset 
@@ -68,6 +105,7 @@ class SpeculationChainTypeUSGFM:
         false negative nodes, 
       [2] false positive paths, 
       [3] false negative paths. 
+      [4] inaccuracy.
     """
     def cmp_two_subgraphs(self,nodeset0:set,nodeset1:set): 
 
@@ -80,23 +118,26 @@ class SpeculationChainTypeUSGFM:
         l = min(ls)
 
         cmp_errs = [] 
+        err = 0.
         for i in range(l): 
             q0 = set(pseq0[i].p)
             q1 = set(pseq1[i].p) 
 
             false_pos_nodes = q1 - q0
             false_neg_nodes = q0 - q1
-            
-            cmp_errs.append((false_pos_nodes,false_neg_nodes)) 
+
+            err += (len(false_pos_nodes) + len(false_neg_nodes)) / (len(q0) + len(q1))
+            cmp_errs.append((false_pos_nodes,false_neg_nodes))
+        err = zero_div(err,l,0.)
 
         # false negatives may exist 
         if l == ls[0]: 
             q = pseq1[l:]
-            return pseq1,cmp_errs,q,[] 
+            return pseq1,cmp_errs,q,[],err
         
         # false positives may exist 
         q = pseq0[l:] 
-        return pseq1,cmp_errors,q,[] 
+        return pseq1,cmp_errors,q,[],err 
 
     def decompose_graph_to_paths(self,G,shift_prng_index:bool): 
         assert type(shift_prng_index) == bool 
@@ -118,7 +159,7 @@ class SpeculationChainTypeUSGFM:
         G = self.S.S.G
         return MicroGraph(G).subgraph_by_nodeset_(N).dg 
 
-    def add_spec(self,P:NodePath,label,falsity,fp_nodeset:set,fn_nodeset:set): 
+    def add_spec(self,P:NodePath,label,fp_nodeset:set,fn_nodeset:set): 
         assert type(P) == NodePath 
 
         assert type(fp_nodeset) == set 
@@ -159,3 +200,22 @@ class SpeculationChainTypeUSGFM:
             else: 
                 n2fstat_map[n] = 1
         return SpeculationReprTypeUSGFM(q,i2l_map,self.S.S.prg,n2fstat_map)
+
+    def add_false_FN_path(self,P:NodePath,is_false_pos:bool): 
+        assert type(is_false_pos) == bool 
+
+        if is_false_pos: 
+            self.squeue2.append(P) 
+            return 
+        self.squeue0.append(P) 
+
+    def add_false_PN_subgraph(self,nodeset:set,is_false_pos:bool):
+        assert type(is_false_pos) == bool 
+
+        G = self.nodeset_to_subgraph(nodeset)
+        pseq = self.decompose_graph_to_paths(G,True)
+
+        if is_false_pos: 
+            self.squeue2.extend(pseq) 
+            return 
+        self.squeue0.extend(pseq)
