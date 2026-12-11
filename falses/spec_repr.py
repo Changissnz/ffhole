@@ -20,13 +20,12 @@ class SpeculationReprTypeUSGFM:
     def __init__(self,S,i2l_map,prg): 
         assert type(S) in {CNFGraphFog,CNFGraphMask}
         self.S = S 
-        self.prg = None
         self.prg_ = None 
         self.i2l_map = None 
         self.stype = None 
 
         self.set_prg(prg) 
-        self.preproc() 
+        self.preproc(i2l_map) 
 
         # most recent speculation, represented as a stringized CNF expression.
         self.recent_spec = None 
@@ -41,7 +40,7 @@ class SpeculationReprTypeUSGFM:
         if type(i2l_map) == type(None): 
             i2l_map = dict() 
 
-            for i in len(q): 
+            for i in range(len(q)): 
                 i2l_map[i] = i   
         else: 
             assert type(i2l_map) in {dict} 
@@ -52,7 +51,7 @@ class SpeculationReprTypeUSGFM:
 
     def set_prg(self,prg): 
         assert type(prg) in {MethodType,FunctionType} 
-        self.prg = prg 
+        self.S.prg = prg 
         return
 
     #---------------------------------------------------------------------
@@ -78,12 +77,12 @@ class SpeculationReprTypeUSGFM:
     main method #1.2 
     """
     def exec_cmp(self,ext_prg): 
-        self.prg_ = self.prg 
-        self.prg = ext_prg 
+        self.prg_ = self.S.prg 
+        self.set_prg(ext_prg) 
 
         q = self.exec(save_to_mem=False) 
 
-        self.set_prg(self.prg_) 
+        self.set_prg(self.prg_)  
         self.prg_ = None 
         return self.recent_spec,q 
 
@@ -155,6 +154,7 @@ class SpeculationReprTypeUSGFM:
         i = int(prg()) % len(ps) 
         P = ps[i] 
 
+        # now, to generate the CNF mask 
         prior_conn = round(modulo_in_range(prg(),\
             DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5) 
         prior_potential = round(modulo_in_range(prg(),\

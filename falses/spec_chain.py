@@ -1,16 +1,16 @@
 from .spec_repr import * 
+from xFS_bots.graph_models.path_decomp import * 
 
 class SpeculationChainTypeUSGFM:
 
-    def __init__(self,S,i2l_map,prg,chain_prg): 
+    def __init__(self,S,prg,chain_prg): 
         assert type(chain_prg) in {MethodType,FunctionType}
-
-        self.S = SpeculationReprTypeUSGFM(S,i2f_map,prg)
+        self.S = SpeculationReprTypeUSGFM(S,None,prg)
         self.chain_prg = chain_prg 
         self.scache = deque([self.S])  
         self.squeue = deque() 
 
-    def exec(self,ext_prg,feedback_prg): 
+    def exec(self,ext_prg): 
         q = self.scache.popleft() 
 
         q.exec(True) 
@@ -22,12 +22,12 @@ class SpeculationChainTypeUSGFM:
         return self.cmp_expr_sequences(aseq,gseq)
 
     def cmp_expr_sequences(self,actual_expr_seq,got_expr_seq): 
-        s0 = expr_string_to_setseq(actual_expr_seq)
-        s1 = expr_string_to_setseq(got_expr_seq)
-        assert len(s0) == len(s1) 
+        assert len(actual_expr_seq) == len(got_expr_seq) 
 
         D = dict() 
-        for i,(s0_,s1_) in enumerate(zip(s0,s1)): 
+        for i,(s0_,s1_) in enumerate(zip(actual_expr_seq,got_expr_seq)): 
+            s0 = set([int(q) for q in s0_]) 
+            s1 = set([int(q) for q in s1_]) 
             c0,c1,c2,c3 = self.cmp_two_subgraphs(s0,s1)
             D[i] = (c0,c1,c2,c3)
         return D 
@@ -37,14 +37,16 @@ class SpeculationChainTypeUSGFM:
     nodeset1 := got nodeset 
 
     - [0] path decomposition for `nodeset1`,
-      [1] comparative errors of path decomposition w/ `nodeset0`,
+      [1] comparative errors of path decomposition w/ `nodeset0`:
+        false positive nodes, 
+        false negative nodes, 
       [2] false positive paths, 
       [3] false negative paths. 
     """
     def cmp_two_subgraphs(self,nodeset0:set,nodeset1:set): 
 
         G0 = self.nodeset_to_subgraph(nodeset0)
-        G1 = self.nodeset_to_subgraph(nodeset0)
+        G1 = self.nodeset_to_subgraph(nodeset1)
 
         pseq0 = self.decompose_graph_to_paths(G0,False)
         pseq1 = self.decompose_graph_to_paths(G1,True) 
@@ -79,7 +81,6 @@ class SpeculationChainTypeUSGFM:
             q = deepcopy(self.chain_prg) 
 
         is_bfs = bool(int(q()) % 2)
-
         P = PathDecompTypeEO(G,ascending_order=False,start_node=None,\
             is_bfs=True,prg=q,verbose=False) 
         P.decompose() 
@@ -88,5 +89,8 @@ class SpeculationChainTypeUSGFM:
     def nodeset_to_subgraph(self,N:set): 
         assert type(N) == set 
 
-        G = self.S.G
+        G = self.S.S.G
         return MicroGraph(G).subgraph_by_nodeset_(N).dg 
+
+    def add_spec(self):
+        return -1  
