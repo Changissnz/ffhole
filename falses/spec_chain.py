@@ -19,23 +19,49 @@ class SpeculationChainTypeUSGFM:
         # send feedback 
         aseq = expr_string_to_setseq(actual)
         gseq = expr_string_to_setseq(got) 
-        return self.cmp_expr_sequences(aseq,gseq)
+        return self.cmp_expr_sequences(q,aseq,gseq)
 
-    def cmp_expr_sequences(self,actual_expr_seq,got_expr_seq): 
-        assert len(actual_expr_seq) == len(got_expr_seq) 
+    def cmp_expr_sequences(self,spec,actual_expr_seq,got_expr_seq): 
+        assert type(spec) == SpeculationReprTypeUSGFM        
+        assert len(actual_expr_seq) == len(got_expr_seq) == len(spec.S.npath) 
 
         D = dict() 
-        for i,(s0_,s1_) in enumerate(zip(actual_expr_seq,got_expr_seq)): 
-            s0 = set([int(q) for q in s0_]) 
-            s1 = set([int(q) for q in s1_]) 
-            c0,c1,c2,c3 = self.cmp_two_subgraphs(s0,s1)
-            D[i] = (c0,c1,c2,c3)
+        for i in range(len(spec.S.npath)): 
+            n = spec.S.npath[i] 
+            f = spec.node_falsity(n)
+            l = spec.index_label(i)
+
+            nodeset0 = actual_expr_seq[i] 
+            nodeset1 = got_expr_seq[i] 
+
+            D[i] = self.cmp_two_expr(f,l,nodeset0,nodeset1) 
         return D 
+
+    """
+    return: 
+    - [0] path decomposition for `nodeset1`,
+      [1] comparative errors of path decomposition w/ `nodeset0`:
+        false positive nodes, 
+        false negative nodes, 
+      [2] false positive paths, 
+      [3] false negative paths,
+      [4] falsity (0|1|2),
+      [5] label. 
+    """
+    def cmp_two_expr(self,falsity,label,nodeset0,nodeset1):
+        assert falsity in {0,1,2} 
+
+        s0 = set([int(q) for q in nodeset0])
+        s1 = set([int(q) for q in nodeset1]) 
+
+        c0,c1,c2,c3 = self.cmp_two_subgraphs(s0,s1)
+        return (c0,c1,c2,c3,falsity,label)
 
     """ 
     nodeset0 := actual nodeset 
     nodeset1 := got nodeset 
 
+    return: 
     - [0] path decomposition for `nodeset1`,
       [1] comparative errors of path decomposition w/ `nodeset0`:
         false positive nodes, 
@@ -92,5 +118,44 @@ class SpeculationChainTypeUSGFM:
         G = self.S.S.G
         return MicroGraph(G).subgraph_by_nodeset_(N).dg 
 
-    def add_spec(self):
-        return -1  
+    def add_spec(self,P:NodePath,label,falsity,fp_nodeset:set,fn_nodeset:set): 
+        assert type(P) == NodePath 
+
+        assert type(fp_nodeset) == set 
+        assert type(fn_nodeset) == set 
+
+        q = None 
+
+        # case: false negatives exist, add the ordered sequence of false negatives to 
+        #       the end of `P`. 
+        if len(fn_nodeset) > 0: 
+            fn_nodeseq = sorted(fn_nodeset)
+            x = [1] * (len(fn_nodeseq) - 1)
+            P2 = NodePath.preload(fn_nodeseq,x) 
+            P.add_path_v2(P2) 
+
+        # instantiate another fog or mask. 
+        if self.S.stype == "fog": 
+            q = CNFGraphFog(P,self.S.S.is_dsg,self.S.S.sg_nodesize_range,self.S.S.ec_range,self.S.S.prg) 
+        else: 
+            prior_conn = round(modulo_in_range(prg(),\
+                DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5) 
+            prior_potential = round(modulo_in_range(prg(),\
+                DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5)
+            q = CNFGraphMask(P,self.S.S.G,\
+                prior_connectivity=prior_conn,prior_potential=prior_potential,prng=self.S.S.prng)
+
+        # instantiate index-to-label map and node-to-falsity map
+        i2l_map = {i:label for i in range(len(P))} 
+
+        n2fstat_map = {} 
+        nodeset = set(P.p) 
+
+        for n in nodeset: 
+            if n in fp_nodeset: 
+                n2fstat_map[n] = 2
+            elif n in fn_nodeset: 
+                n2fstat_map[n] = 0
+            else: 
+                n2fstat_map[n] = 1
+        return SpeculationReprTypeUSGFM(q,i2l_map,self.S.S.prg,n2fstat_map)
