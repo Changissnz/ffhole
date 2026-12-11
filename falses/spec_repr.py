@@ -23,6 +23,7 @@ class SpeculationReprTypeUSGFM:
         self.prg = None
         self.prg_ = None 
         self.i2l_map = None 
+        self.stype = None 
 
         self.set_prg(prg) 
         self.preproc() 
@@ -46,6 +47,7 @@ class SpeculationReprTypeUSGFM:
             assert type(i2l_map) in {dict} 
             assert sorted(i2l_map.keys()) == [i for i in range(0,len(q))]
         self.i2l_map = i2l_map
+        self.stype = "fog" if type(self.S) == CNFGraphFog else "mask"
         return 
 
     def set_prg(self,prg): 
