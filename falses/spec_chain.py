@@ -16,7 +16,11 @@ class SpeculationChainTypeUSGFM:
         self.inaccuracy = [0,0] 
         self.fpos = 0 
         self.fneg = 0 
+        self.current_spec_cmp = None 
 
+    """
+    main method #1 
+    """
     def exec(self,ext_prg): 
         self.process_false_paths_(False) 
         self.process_false_paths_(True)
@@ -31,6 +35,9 @@ class SpeculationChainTypeUSGFM:
         gseq = expr_string_to_setseq(got) 
         return self.cmp_expr_sequences(q,aseq,gseq)
 
+    """
+    used for processing paths in `squeue0` and `squeue2`. 
+    """ 
     def process_false_paths_(self,is_false_pos:bool):
         assert type(is_false_pos) == bool 
 
@@ -43,9 +50,7 @@ class SpeculationChainTypeUSGFM:
             self.fpos += s 
             return 
         self.fneg += s 
-
         return
-
 
     def cmp_expr_sequences(self,spec,actual_expr_seq,got_expr_seq): 
         assert type(spec) == SpeculationReprTypeUSGFM        
@@ -72,6 +77,7 @@ class SpeculationChainTypeUSGFM:
                 self.inaccuracy[0] += q1
                 self.inaccuracy[1] += 1 
                 D[i] = q  
+        self.current_spec_cmp = D 
         return D 
 
     """
@@ -137,7 +143,7 @@ class SpeculationChainTypeUSGFM:
         
         # false positives may exist 
         q = pseq0[l:] 
-        return pseq1,cmp_errors,q,[],err 
+        return pseq1,cmp_errs,q,[],err 
 
     def decompose_graph_to_paths(self,G,shift_prng_index:bool): 
         assert type(shift_prng_index) == bool 
@@ -201,7 +207,7 @@ class SpeculationChainTypeUSGFM:
                 n2fstat_map[n] = 1
         return SpeculationReprTypeUSGFM(q,i2l_map,self.S.S.prg,n2fstat_map)
 
-    def add_false_FN_path(self,P:NodePath,is_false_pos:bool): 
+    def add_false_PN_path(self,P:NodePath,is_false_pos:bool): 
         assert type(is_false_pos) == bool 
 
         if is_false_pos: 
@@ -219,3 +225,21 @@ class SpeculationChainTypeUSGFM:
             self.squeue2.extend(pseq) 
             return 
         self.squeue0.extend(pseq)
+
+    def score_of_spec_node(self,idn):
+        assert idn in self.current_spec_cmp 
+
+        q = self.current_spec_cmp[idn] 
+
+        fp,fn = 0,0 
+        for ce in q[1]: 
+            fp += len(ce[0])
+            fn += len(ce[1]) 
+
+        for x in q[2]: 
+            fp += len(x) 
+
+        for x in q[3]: 
+            fn += len(x) 
+
+        return fp,fn

@@ -17,12 +17,14 @@ DEFAULT_SPECREPR_FOG_SG_NODESIZE_RANGE = [10,20]
 class SpeculationReprTypeUSGFM: 
 
     # NOTE: does not check parameters of CNFGraphFog|CNFGraphMask.
-    def __init__(self,S,i2l_map,prg,n2fstat_map=dict()): 
+    def __init__(self,S,i2l_map,prg,n2fstat_map=dict(),\
+        enable_bi_prng:bool=False): 
         assert type(S) in {CNFGraphFog,CNFGraphMask}
         assert type(n2fstat_map) == dict 
         for k,v in n2fstat_map.items(): 
             assert k in S.npath.p 
             assert v in {0,1,2}
+        assert type(enable_bi_prng) == bool 
 
         self.S = S 
         self.prg_ = None 
@@ -33,6 +35,7 @@ class SpeculationReprTypeUSGFM:
         self.set_prg(prg) 
         # node -> 0::(False Negative)|1::(True)|2::(False Positive)
         self.n2fstat_map = n2fstat_map
+        self.enable_bi_prng = enable_bi_prng
         self.preproc(i2l_map) 
 
         # most recent speculation, represented as a stringized CNF expression.
