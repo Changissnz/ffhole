@@ -13,6 +13,7 @@ computed by the <FCAgentTypeS> is compared with the internal speculation output
 (the actual). 
 
         ** Representation of Speculation ** 
+        ------------------------------------
 See file<falses.spec_repr> for more information. 
 
 There are two types of speculation formats, "fog" and "mask". The <SpeculationChainTypeUSGFM> 
@@ -25,9 +26,23 @@ is the actual.
 For a speculation G, every node n of P is associated with a subgraph g_n. Subgraph g_n contains 
 node n. 
 
+--------------------------------------------------------------------------
         ** Comparing Subject's Speculation with the Actual ** 
+        -----------------------------------------------------
 Given two speculations G_a,G_s, every node n of P has the two subgraphs g_na,g_ns compared by 
 this procedure:
+-- division by falsity:
+- If node has falsity of 0 (false negative), then the path decomposition of G_a is the only 
+  consideration, and added to the queue `C.squeue0` for direct processing. 
+- If node has falsity of 2 (false positive), then likewise in the case of falsity 0, except 
+  the queue is `C.squeue2`. 
+- Direct processing adds the path lengths of the path decomposition into the score variable<fpos> 
+  or variable<fneg>.  
+- If a node is marked by a falsity of 1, it is not a false positive or false negative node. 
+  The description of direct comparison between G_a and G_s is below.
+
+    ** Direct comparison 
+    --------------------
 - `C` computes path decompositions D_a,D_s of G_a and G_s by a deterministic process. If G_a == G_s, 
   then the path decomposition results in the same paths for both. 
 - The path sequences D_a and D_s are compared, index by index up until l := min(|D_a|,|D_s|). 
@@ -39,24 +54,28 @@ this procedure:
     - the inaccuracy of speculation on node n is then:     
         (|w_p| + |w_n|) / (|nodeset(p_a| + |nodeset(p_s)|). 
 
-A map D is produced through computing the comparison between G_a and G_s, 
-    D: n of P -> [0] D_s,
+A map M is produced through computing the comparison between G_a and G_s, 
+    M: n of P -> [0] D_s,
                  [1] (W_p,W_n) [corresponding sequence of false positive/negative nodes],
                  [2] false positive paths, 
                  [3] false negative paths, 
                  [4] associated label (a node from the starting basis path of `S`) of n, 
-                 [5] falsity (0|1|2) of n.
+                 [5] falsity (0|1|2) of n. 
 
     ** Subject's Decision-Making ** 
+    -------------------------------
 There are two categories of decision-making subject conducts. 
 - speculation: producing the subgraphs for every node of a basis path in a 
     <SpeculationReprTypeUSGFM>. 
-- selecting the elements of D, the comparative map of speculation vs. actual, 
-  based on non-null information given to the subject. If element k of D is 
-  selected, then the values of D[k] are turned into a new <SpeculationReprTypeUSGFM> 
-  R, which is then added as another link to the speculation chain. R will be 
-  eventually be processed or discarded (if maximum queue capacity is to be trimmed 
-  down), through the calling of method<__next__>.
+- selecting the elements of M, the comparative map of speculation vs. actual, 
+  based on non-null information given to the subject. If element k of M is 
+  selected, then the values of M[k] are used for new <SpeculationReprTypeUSGFM> 
+  instances. Specifically, if the path decomposition of M[k] is D_k, then 
+  |D_k| <SpeculationReprTypeUSGFM> instances are produced, each i'th speculation 
+  process having their basis path nodes marked by falsity of 0|1|2, via the 
+  corresponding i'th false positive and false negative nodes.These <SpeculationReprTypeUSGFM> 
+  instances are added to the end of speculation chain, and will eventually be processed or 
+  discarded (if maximum queue capacity is to be trimmed down), through the calling of method<__next__>.
 NOTE: the probability that automaton passes non-null information for an element k of D 
       to subject is `feedback_ratio`. If null information is given for k, subject 
       accepts it, by default. Otherwise, it accepts it only if the false negative 
