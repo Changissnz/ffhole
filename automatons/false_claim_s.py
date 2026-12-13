@@ -52,7 +52,11 @@ There are two categories of decision-making subject conducts.
 - speculation: producing the subgraphs for every node of a basis path in a 
     <SpeculationReprTypeUSGFM>. 
 - selecting the elements of D, the comparative map of speculation vs. actual, 
-  based on non-null information given to the subject. 
+  based on non-null information given to the subject. If element k of D is 
+  selected, then the values of D[k] are turned into a new <SpeculationReprTypeUSGFM> 
+  R, which is then added as another link to the speculation chain. R will be 
+  eventually be processed or discarded (if maximum queue capacity is to be trimmed 
+  down), through the calling of method<__next__>.
 NOTE: the probability that automaton passes non-null information for an element k of D 
       to subject is `feedback_ratio`. If null information is given for k, subject 
       accepts it, by default. Otherwise, it accepts it only if the false negative 
