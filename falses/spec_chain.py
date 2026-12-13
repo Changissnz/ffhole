@@ -220,9 +220,9 @@ class SpeculationChainTypeUSGFM:
         if self.S.stype == "fog": 
             q = CNFGraphFog(P,self.S.S.is_dsg,self.S.S.sg_nodesize_range,self.S.S.ec_range,self.S.S.prg) 
         else: 
-            prior_conn = round(modulo_in_range(prg(),\
+            prior_conn = round(modulo_in_range(self.chain_prg(),\
                 DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5) 
-            prior_potential = round(modulo_in_range(prg(),\
+            prior_potential = round(modulo_in_range(self.chain_prg(),\
                 DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5)
             q = CNFGraphMask(P,self.S.S.G,\
                 prior_connectivity=prior_conn,prior_potential=prior_potential,prng=self.S.S.prng)
@@ -294,5 +294,9 @@ class SpeculationChainTypeUSGFM:
         max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH):
 
         assert stype in {"fog","mask"}
-        s = SpeculationReprTypeUSGFM.generate_CNFFog(spec_prg)
+
+        if stype == "fog": 
+            s = SpeculationReprTypeUSGFM.generate_CNFFog(spec_prg)
+        else: 
+            s = SpeculationReprTypeUSGFM.generate_CNFMask(spec_prg)
         return SpeculationChainTypeUSGFM(s,spec_prg,chain_prg,max_chain_length)

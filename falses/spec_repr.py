@@ -151,7 +151,7 @@ class SpeculationReprTypeUSGFM:
         # choose a path through the chained subgraphs. 
         full_induction = True 
         X = PathInductionV2(dict(),J.G.dg,prg,num_paths_per_pair=2,full_induction=full_induction,\
-            max_search_size=2000,max_node_frequency_per_path=20)
+            max_search_size=5000,max_node_frequency_per_path=20)
 
         q = J.sg_info_map[0]
         q0_ = sorted(q[1]) 
