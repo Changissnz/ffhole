@@ -1,14 +1,16 @@
 from .spec_repr import * 
 from xFS_bots.graph_models.path_decomp import * 
 
+DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH = 999
+
 class SpeculationChainTypeUSGFM:
 
-    def __init__(self,S,prg,chain_prg): 
+    def __init__(self,S,prg,chain_prg,max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH): 
         assert type(chain_prg) in {MethodType,FunctionType}
+        assert type(max_chain_length) == int and max_chain_length > 0 
         self.S = SpeculationReprTypeUSGFM(S,None,prg)
         self.chain_prg = chain_prg 
-        self.scache = deque()
-
+        self.max_chain_length = max_chain_length
         self.squeue0 = deque()
         self.squeue1 = deque([self.S])
         self.squeue2 = deque()
@@ -18,12 +20,23 @@ class SpeculationChainTypeUSGFM:
         self.fneg = 0 
         self.current_spec_cmp = None 
 
+        self.fin_stat = False 
+
     """
     main method #1 
     """
     def exec(self,ext_prg): 
-        self.process_false_paths_(False) 
-        self.process_false_paths_(True)
+        self.current_spec_cmp = None 
+
+        if len(self.squeue1) > 0: 
+            self.fin_stat = False  
+
+        if self.fin_stat: 
+            return 
+
+        if len(self.squeue1) == 0: 
+            self.fin_stat = True 
+            return 
 
         q = self.squeue1.popleft() 
 
@@ -33,7 +46,12 @@ class SpeculationChainTypeUSGFM:
         # send feedback 
         aseq = expr_string_to_setseq(actual)
         gseq = expr_string_to_setseq(got) 
-        return self.cmp_expr_sequences(q,aseq,gseq)
+        D = self.cmp_expr_sequences(q,aseq,gseq)
+
+        self.process_false_paths_(False) 
+        self.process_false_paths_(True)
+
+        return D 
 
     """
     used for processing paths in `squeue0` and `squeue2`. 
@@ -52,6 +70,10 @@ class SpeculationChainTypeUSGFM:
         self.fneg += s 
         return
 
+    """
+    compares two sequences `actual_expr_seq` and `got_expr_seq`, 
+    representations of a fog XOR mask over the `npath` in `spec`. 
+    """
     def cmp_expr_sequences(self,spec,actual_expr_seq,got_expr_seq): 
         assert type(spec) == SpeculationReprTypeUSGFM        
         assert len(actual_expr_seq) == len(got_expr_seq) == len(spec.S.npath) 
@@ -69,9 +91,9 @@ class SpeculationChainTypeUSGFM:
             s1 = set([int(q) for q in nodeset1]) 
 
             if f == 0: 
-                self.add_false_PN_subgraph(nodeset0,False)
+                self.add_false_PN_subgraph(s0,False)
             elif f == 2: 
-                self.add_false_PN_subgraph(nodeset1,True)
+                self.add_false_PN_subgraph(s1,True)
             else: 
                 q,q1 = self.cmp_two_expr(f,l,s0,s1)                 
                 self.inaccuracy[0] += q1
@@ -165,7 +187,20 @@ class SpeculationChainTypeUSGFM:
         G = self.S.S.G
         return MicroGraph(G).subgraph_by_nodeset_(N).dg 
 
-    def add_spec(self,P:NodePath,label,fp_nodeset:set,fn_nodeset:set): 
+    def add_spec_to_queue(self,node_idn):
+        assert node_idn in self.current_spec_cmp 
+        
+        q = self.current_spec_cmp[node_idn] 
+        l = q[5] 
+        for i,p in enumerate(q[0]): 
+            if i >= len(q[1]): break 
+
+            fp_nodeset = q[1][i][0] 
+            fn_nodeset = q[1][i][1] 
+            self.add_spec_by_info(p,l,fp_nodeset,fn_nodeset)
+        return 
+
+    def add_spec_by_info(self,P:NodePath,label,fp_nodeset:set,fn_nodeset:set): 
         assert type(P) == NodePath 
 
         assert type(fp_nodeset) == set 
@@ -205,7 +240,13 @@ class SpeculationChainTypeUSGFM:
                 n2fstat_map[n] = 0
             else: 
                 n2fstat_map[n] = 1
-        return SpeculationReprTypeUSGFM(q,i2l_map,self.S.S.prg,n2fstat_map)
+        s = SpeculationReprTypeUSGFM(q,i2l_map,self.S.S.prg,n2fstat_map)
+        self.squeue1.append(s) 
+
+        while len(self.squeue1) > self.max_chain_length: 
+            self.squeue1.popleft() 
+
+        return s 
 
     def add_false_PN_path(self,P:NodePath,is_false_pos:bool): 
         assert type(is_false_pos) == bool 
@@ -226,8 +267,9 @@ class SpeculationChainTypeUSGFM:
             return 
         self.squeue0.extend(pseq)
 
-    def score_of_spec_node(self,idn):
+    def score_of_spec_node(self,idn,is_total_score:bool=True):
         assert idn in self.current_spec_cmp 
+        assert type(is_total_score) == bool 
 
         q = self.current_spec_cmp[idn] 
 
@@ -236,6 +278,9 @@ class SpeculationChainTypeUSGFM:
             fp += len(ce[0])
             fn += len(ce[1]) 
 
+        if not is_total_score:
+            return fp,fn 
+
         for x in q[2]: 
             fp += len(x) 
 
@@ -243,3 +288,11 @@ class SpeculationChainTypeUSGFM:
             fn += len(x) 
 
         return fp,fn
+
+    @staticmethod 
+    def generate_instance(stype:str,spec_prg,chain_prg,\
+        max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH):
+
+        assert stype in {"fog","mask"}
+        s = SpeculationReprTypeUSGFM.generate_CNFFog(spec_prg)
+        return SpeculationChainTypeUSGFM(s,spec_prg,chain_prg,max_chain_length)
