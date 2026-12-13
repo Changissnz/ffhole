@@ -13,18 +13,42 @@ DEFAULT_SPECREPR_FOG_NODESIZE_RANGE = [10,26]
 DEFAULT_SPECREPR_FOG_SG_NODESIZE_RANGE = [10,20] 
 
 """
+Speculation Representation Type (U)ndirected (S)imple (G)raph of (F)og or (M)ask. 
+
+Using `S`, either a <CNFGraphFog> or a <CNFGraphMask>, speculation process, via 
+method<exec>, produces a graph, represented in conjunctive normal form (CNF). 
+
+------------- 
+
+        **The Data Structures Involved** 
+Any fog or mask has a basis of a <NodePath> P. 
+
+The graph of a fog starts out as P. Iterating through every node n of P, the fogging 
+process produces a subgraph that contains n. This subgraph is added to the ongoing 
+graph G. After the iteration, the finalized G is the fog over P. 
+
+For a mask, there is additionally an initial graph G that contains P. The masking process 
+produces a subgraph G' in G, and G' also contains P. 
+
+------------- 
+
+The `i2l_map` is used in cases of speculation chains. The class<SpeculationChainTypeUSGFM> 
+sets this map for any additional <SpeculationReprTypeUSGFM> to continue a chain of attribution, 
+from the current <SpeculationReprTypeUSGFM> to a node of the basis path from the parent 
+<SpeculationReprTypeUSGFM>. 
+
+The `n2f_map` (node-to-falsity) is also used by a <SpeculationChainTypeUSGFM>, to determine 
+how the child speculation processes from a node of P is to be processed. 
 """
 class SpeculationReprTypeUSGFM: 
 
     # NOTE: does not check parameters of CNFGraphFog|CNFGraphMask.
-    def __init__(self,S,i2l_map,prg,n2fstat_map=dict(),\
-        enable_bi_prng:bool=False): 
+    def __init__(self,S,i2l_map,prg,n2fstat_map=dict()): 
         assert type(S) in {CNFGraphFog,CNFGraphMask}
         assert type(n2fstat_map) == dict 
         for k,v in n2fstat_map.items(): 
             assert k in S.npath.p 
             assert v in {0,1,2}
-        assert type(enable_bi_prng) == bool 
 
         self.S = S 
         self.prg_ = None 
@@ -35,11 +59,47 @@ class SpeculationReprTypeUSGFM:
         self.set_prg(prg) 
         # node -> 0::(False Negative)|1::(True)|2::(False Positive)
         self.n2fstat_map = n2fstat_map
-        self.enable_bi_prng = enable_bi_prng
         self.preproc(i2l_map) 
 
         # most recent speculation, represented as a stringized CNF expression.
         self.recent_spec = None 
+
+    #---------------------------------------------------------------------
+
+    """
+    main method #1.1 
+
+    return:
+    - stringized CNF expression, every variable a node of the speculation (fog or mask). 
+    """
+    def exec(self,save_to_mem:bool):
+        assert type(save_to_mem) == bool 
+        q = None 
+        if type(self.S) == CNFGraphFog: 
+            self.S.fog() 
+            q = self.S.cnf_form()
+        else: 
+            self.S.mask() 
+            q = self.S.to_cnf_expr()
+        
+        if save_to_mem:
+            self.recent_spec = q 
+        return q 
+
+    """
+    main method #1.2 
+
+    Outputs two speculations 
+    """
+    def exec_cmp(self,ext_prg): 
+        self.prg_ = self.S.prg 
+        self.set_prg(ext_prg) 
+
+        q = self.exec(save_to_mem=False) 
+
+        self.set_prg(self.prg_)  
+        self.prg_ = None 
+        return self.recent_spec,q 
 
     #---------------------------------------------------------------------
 
@@ -81,36 +141,6 @@ class SpeculationReprTypeUSGFM:
         return self.i2l_map[index]
 
     #---------------------------------------------------------------------
-
-    """
-    main method #1.1 
-    """
-    def exec(self,save_to_mem:bool):
-        assert type(save_to_mem) == bool 
-        q = None 
-        if type(self.S) == CNFGraphFog: 
-            self.S.fog() 
-            q = self.S.cnf_form()
-        else: 
-            self.S.mask() 
-            q = self.S.to_cnf_expr()
-        
-        if save_to_mem:
-            self.recent_spec = q 
-        return q 
-
-    """
-    main method #1.2 
-    """
-    def exec_cmp(self,ext_prg): 
-        self.prg_ = self.S.prg 
-        self.set_prg(ext_prg) 
-
-        q = self.exec(save_to_mem=False) 
-
-        self.set_prg(self.prg_)  
-        self.prg_ = None 
-        return self.recent_spec,q 
 
     @staticmethod
     def generate_CNFFog(prg): 

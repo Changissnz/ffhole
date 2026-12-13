@@ -3,6 +3,13 @@ from xFS_bots.graph_models.path_decomp import *
 
 DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH = 999
 
+"""
+Speculation Chain Type (U)ndirected (S)imple (G)raph of (F)og or (M)ask. 
+
+Uses a starting <SpeculationReprTypeUSGFM> `S` to compute comparisons 
+between speculations by two PRNGs, the internal one that outputs a 
+speculation matching the actual and an external PRNG. 
+""" 
 class SpeculationChainTypeUSGFM:
 
     def __init__(self,S,prg,chain_prg,max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH): 
@@ -11,8 +18,12 @@ class SpeculationChainTypeUSGFM:
         self.S = SpeculationReprTypeUSGFM(S,None,prg)
         self.chain_prg = chain_prg 
         self.max_chain_length = max_chain_length
+
+        # queue for falsity 0 
         self.squeue0 = deque()
+        # queue for falsity 1 
         self.squeue1 = deque([self.S])
+        # queue for falsity 2 
         self.squeue2 = deque()
 
         self.inaccuracy = [0,0] 
@@ -21,6 +32,8 @@ class SpeculationChainTypeUSGFM:
         self.current_spec_cmp = None 
 
         self.fin_stat = False 
+
+    #------------------------------------------------------------ 
 
     """
     main method #1 
@@ -53,22 +66,7 @@ class SpeculationChainTypeUSGFM:
 
         return D 
 
-    """
-    used for processing paths in `squeue0` and `squeue2`. 
-    """ 
-    def process_false_paths_(self,is_false_pos:bool):
-        assert type(is_false_pos) == bool 
-
-        X = self.squeue2 if is_false_pos else self.squeue0
-        s = 0 
-        while len(X) > 0: 
-            s += len(X.popleft()) 
-        
-        if is_false_pos: 
-            self.fpos += s 
-            return 
-        self.fneg += s 
-        return
+    #----------------------------------- comparing CNF expressions 
 
     """
     compares two sequences `actual_expr_seq` and `got_expr_seq`, 
@@ -167,25 +165,8 @@ class SpeculationChainTypeUSGFM:
         q = pseq0[l:] 
         return pseq1,cmp_errs,q,[],err 
 
-    def decompose_graph_to_paths(self,G,shift_prng_index:bool): 
-        assert type(shift_prng_index) == bool 
-
-        if shift_prng_index:
-            q = self.chain_prg
-        else: 
-            q = deepcopy(self.chain_prg) 
-
-        is_bfs = bool(int(q()) % 2)
-        P = PathDecompTypeEO(G,ascending_order=False,start_node=None,\
-            is_bfs=True,prg=q,verbose=False) 
-        P.decompose() 
-        return P.path_seq 
-
-    def nodeset_to_subgraph(self,N:set): 
-        assert type(N) == set 
-
-        G = self.S.S.G
-        return MicroGraph(G).subgraph_by_nodeset_(N).dg 
+    #------------------------------- used for adding more <SpeculationReprTypeUSGFM> links 
+    #------------------------------- to the queues. 
 
     def add_spec_to_queue(self,node_idn):
         assert node_idn in self.current_spec_cmp 
@@ -266,6 +247,48 @@ class SpeculationChainTypeUSGFM:
             self.squeue2.extend(pseq) 
             return 
         self.squeue0.extend(pseq)
+
+    #-----------------------------------------------------------------------
+
+    def decompose_graph_to_paths(self,G,shift_prng_index:bool): 
+        assert type(shift_prng_index) == bool 
+
+        if shift_prng_index:
+            q = self.chain_prg
+        else: 
+            q = deepcopy(self.chain_prg) 
+
+        is_bfs = bool(int(q()) % 2)
+        P = PathDecompTypeEO(G,ascending_order=False,start_node=None,\
+            is_bfs=True,prg=q,verbose=False) 
+        P.decompose() 
+        return P.path_seq 
+
+    def nodeset_to_subgraph(self,N:set): 
+        assert type(N) == set 
+
+        G = self.S.S.G
+        return MicroGraph(G).subgraph_by_nodeset_(N).dg 
+
+    #--------------------- used for calculating and retrieving scores pertaining 
+    #--------------------- to speculation 
+
+    """
+    used for processing paths in `squeue0` and `squeue2`. 
+    """ 
+    def process_false_paths_(self,is_false_pos:bool):
+        assert type(is_false_pos) == bool 
+
+        X = self.squeue2 if is_false_pos else self.squeue0
+        s = 0 
+        while len(X) > 0: 
+            s += len(X.popleft()) 
+        
+        if is_false_pos: 
+            self.fpos += s 
+            return 
+        self.fneg += s 
+        return
 
     def score_of_spec_node(self,idn,is_total_score:bool=True):
         assert idn in self.current_spec_cmp 
