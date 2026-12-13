@@ -12,12 +12,14 @@ speculation matching the actual and an external PRNG.
 """ 
 class SpeculationChainTypeUSGFM:
 
-    def __init__(self,S,prg,chain_prg,max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH): 
+    def __init__(self,S,prg,chain_prg,max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH,\
+        verbose:bool=False): 
         assert type(chain_prg) in {MethodType,FunctionType}
         assert type(max_chain_length) == int and max_chain_length > 0 
         self.S = SpeculationReprTypeUSGFM(S,None,prg)
         self.chain_prg = chain_prg 
         self.max_chain_length = max_chain_length
+        self.verbose = verbose 
 
         # queue for falsity 0 
         self.squeue0 = deque()
@@ -64,6 +66,9 @@ class SpeculationChainTypeUSGFM:
         self.process_false_paths_(False) 
         self.process_false_paths_(True)
 
+        if self.verbose:
+            print("-" * 100)
+
         return D 
 
     #----------------------------------- comparing CNF expressions 
@@ -77,6 +82,7 @@ class SpeculationChainTypeUSGFM:
         assert len(actual_expr_seq) == len(got_expr_seq) == len(spec.S.npath) 
 
         D = dict() 
+        print("[!] comparing speculation")
         for i in range(len(spec.S.npath)): 
             n = spec.S.npath[i] 
             f = spec.node_falsity(n)
@@ -89,14 +95,23 @@ class SpeculationChainTypeUSGFM:
             s1 = set([int(q) for q in nodeset1]) 
 
             if f == 0: 
+                if self.verbose: 
+                    print("node {},label {} of false -".format(n,l))
                 self.add_false_PN_subgraph(s0,False)
             elif f == 2: 
+                if self.verbose: 
+                    print("node {},label {} of false +".format(n,l))
                 self.add_false_PN_subgraph(s1,True)
             else: 
-                q,q1 = self.cmp_two_expr(f,l,s0,s1)                 
+                q,q1 = self.cmp_two_expr(f,l,s0,s1) 
+                if self.verbose: 
+                    print("node {},label {}: inaccuracy -> {}".format(\
+                        n,l,q1))                
                 self.inaccuracy[0] += q1
                 self.inaccuracy[1] += 1 
                 D[i] = q  
+            print("* actual -> {}\n* expected -> {}".format(s0,s1))
+            print() 
         self.current_spec_cmp = D 
         return D 
 
@@ -172,6 +187,10 @@ class SpeculationChainTypeUSGFM:
         assert node_idn in self.current_spec_cmp 
         
         q = self.current_spec_cmp[node_idn] 
+
+        if self.verbose: 
+            print("[!] adding speculation on node {}".format(node_idn))
+
         l = q[5] 
         for i,p in enumerate(q[0]): 
             if i >= len(q[1]): break 
@@ -314,7 +333,8 @@ class SpeculationChainTypeUSGFM:
 
     @staticmethod 
     def generate_instance(stype:str,spec_prg,chain_prg,\
-        max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH):
+        max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH,\
+        verbose=False):
 
         assert stype in {"fog","mask"}
 
@@ -322,4 +342,5 @@ class SpeculationChainTypeUSGFM:
             s = SpeculationReprTypeUSGFM.generate_CNFFog(spec_prg)
         else: 
             s = SpeculationReprTypeUSGFM.generate_CNFMask(spec_prg)
-        return SpeculationChainTypeUSGFM(s,spec_prg,chain_prg,max_chain_length)
+        return SpeculationChainTypeUSGFM(s,spec_prg,chain_prg,max_chain_length,\
+            verbose)

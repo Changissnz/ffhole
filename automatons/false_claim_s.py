@@ -102,8 +102,10 @@ class FalseClaimTypeS:
 
     @staticmethod 
     def generate_instance(agent_prg,feedback_ratio,stype:str,\
-        spec_prg,chain_prg,max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH):
+        spec_prg,chain_prg,max_chain_length=DEFAULT_SPECCHAIN_MAX_CHAIN_LENGTH,\
+        verbose=False):
 
         A = FCAgentTypeS(agent_prg) 
-        C = SpeculationChainTypeUSGFM.generate_instance(stype,spec_prg,chain_prg,max_chain_length)
+        C = SpeculationChainTypeUSGFM.generate_instance(stype,spec_prg,chain_prg,max_chain_length,\
+            verbose) 
         return FalseClaimTypeS(C,A,feedback_ratio)
