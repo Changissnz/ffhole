@@ -217,15 +217,16 @@ class SpeculationChainTypeUSGFM:
             P.add_path_v2(P2) 
 
         # instantiate another fog or mask. 
+        prg_ = self.spec_prng()
         if self.S.stype == "fog": 
-            q = CNFGraphFog(P,self.S.S.is_dsg,self.S.S.sg_nodesize_range,self.S.S.ec_range,self.S.S.prg) 
+            q = CNFGraphFog(P,self.S.S.is_dsg,self.S.S.sg_nodesize_range,self.S.S.ec_range,prg_) 
         else: 
             prior_conn = round(modulo_in_range(self.chain_prg(),\
                 DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5) 
             prior_potential = round(modulo_in_range(self.chain_prg(),\
                 DEFAULT_SPECREPR_MASK_EDGE_CONN_RANGE) / 2.,5)
             q = CNFGraphMask(P,self.S.S.G,\
-                prior_connectivity=prior_conn,prior_potential=prior_potential,prng=self.S.S.prng)
+                prior_connectivity=prior_conn,prior_potential=prior_potential,prng=prg_)
 
         # instantiate index-to-label map and node-to-falsity map
         i2l_map = {i:label for i in range(len(P))} 
@@ -240,7 +241,7 @@ class SpeculationChainTypeUSGFM:
                 n2fstat_map[n] = 0
             else: 
                 n2fstat_map[n] = 1
-        s = SpeculationReprTypeUSGFM(q,i2l_map,self.S.S.prg,n2fstat_map)
+        s = SpeculationReprTypeUSGFM(q,i2l_map,prg_,n2fstat_map)
         self.squeue1.append(s) 
 
         while len(self.squeue1) > self.max_chain_length: 
@@ -330,6 +331,9 @@ class SpeculationChainTypeUSGFM:
             fn += len(x) 
 
         return fp,fn
+
+    def spec_prng(self): 
+        return self.S.S.prg if self.S.stype == "fog" else self.S.S.prng 
 
     @staticmethod 
     def generate_instance(stype:str,spec_prg,chain_prg,\

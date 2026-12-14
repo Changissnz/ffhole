@@ -99,7 +99,7 @@ class FalseClaimTypeS:
             return 
 
         D = self.S.process_spec(self.C) 
-        prg = merge_two_prgs(self.C.chain_prg,self.S.prg,add) 
+        prg = merge_two_prgs(self.C.spec_prng(),self.S.prg,add) 
 
         nodeseq = prg_seqsort(sorted(D.keys()),prg) 
 

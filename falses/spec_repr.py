@@ -92,7 +92,9 @@ class SpeculationReprTypeUSGFM:
     Outputs two speculations 
     """
     def exec_cmp(self,ext_prg): 
-        self.prg_ = self.S.prg 
+         
+        self.prg_ = self.S.prg if self.stype == "fog" \
+            else self.S.prng 
         self.set_prg(ext_prg) 
 
         q = self.exec(save_to_mem=False) 
@@ -122,7 +124,11 @@ class SpeculationReprTypeUSGFM:
 
     def set_prg(self,prg): 
         assert type(prg) in {MethodType,FunctionType} 
-        self.S.prg = prg 
+
+        if self.stype == "mask":
+            self.S.prng = prg 
+        else: 
+            self.S.prg = prg 
         return
 
     """
