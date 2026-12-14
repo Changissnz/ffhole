@@ -89,7 +89,8 @@ class SpeculationReprTypeUSGFM:
     """
     main method #1.2 
 
-    Outputs two speculations 
+    Outputs two speculations, the `recent_spec` from the 
+    internal PRNG and the speculation from `ext_prg`. 
     """
     def exec_cmp(self,ext_prg): 
          

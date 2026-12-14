@@ -82,7 +82,7 @@ class SpeculationChainTypeUSGFM:
         assert len(actual_expr_seq) == len(got_expr_seq) == len(spec.S.npath) 
 
         D = dict() 
-        print("[!] comparing speculation")
+        if self.verbose: print("[!] comparing speculation")
         for i in range(len(spec.S.npath)): 
             n = spec.S.npath[i] 
             f = spec.node_falsity(n)
@@ -107,11 +107,13 @@ class SpeculationChainTypeUSGFM:
                 if self.verbose: 
                     print("node {},label {}: inaccuracy -> {}".format(\
                         n,l,q1))                
-                self.inaccuracy[0] += q1
+                self.inaccuracy[0] = round(self.inaccuracy[0] + q1,5) 
                 self.inaccuracy[1] += 1 
                 D[i] = q  
-            print("* actual -> {}\n* expected -> {}".format(s0,s1))
-            print() 
+            
+            if self.verbose:
+                print("* actual -> {}\n* expected -> {}".format(s0,s1))
+                print() 
         self.current_spec_cmp = D 
         return D 
 

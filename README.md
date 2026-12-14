@@ -31,7 +31,7 @@ topics.
 - [tested] False Question  
     - [tested] Type DD: Delay and Divert  
     - [tested] Type SP: Secret Preservation  
-- [pending] False Claim 
+- [tested] False Claim 
     - [tested] Type I: Interpretive 
     - [tested] Type AR: Action-Relational 
-    - [pending] Type S: Speculative 
+    - [tested] Type S: Speculative 
