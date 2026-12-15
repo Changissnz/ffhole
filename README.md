@@ -35,3 +35,4 @@ topics.
     - [tested] Type I: Interpretive 
     - [tested] Type AR: Action-Relational 
     - [tested] Type S: Speculative 
+- [pending] False Support 

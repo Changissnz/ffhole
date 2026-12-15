@@ -55,7 +55,7 @@ def solution_searcher_for_FC(fc,prng_seq,num_iter:int,agent_idn:str):
     FC_env_solution_fetch = FC_env_solution_fetch_function_(agent_idn)
     FC_env_cmp_solution = FC_env_cmp_solution_(agent_idn)
 
-    return SimulationSolutionSearch(F,FC_env_run,prng_seq,\
+    return SimulationSolutionSearch(fc,FC_env_run,prng_seq,\
         FC_prng_assignment,FC_env_mode_shift_function,\
         FC_env_solution_fetch,FC_env_cmp_solution,verbose=True) 
 
