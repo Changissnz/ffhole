@@ -35,7 +35,7 @@ this procedure:
 - If node has falsity of 0 (false negative), then the path decomposition of G_a is the only 
   consideration, and added to the queue `C.squeue0` for direct processing. 
 - If node has falsity of 2 (false positive), then likewise in the case of falsity 0, except 
-  the queue is `C.squeue2`. 
+  the path decomposition is of G_s and the queue is `C.squeue2`. 
 - Direct processing adds the path lengths of the path decomposition into the score variable<fpos> 
   or variable<fneg>.  
 - If a node is marked by a falsity of 1, it is not a false positive or false negative node. 
