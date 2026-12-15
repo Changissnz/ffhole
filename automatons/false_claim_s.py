@@ -116,6 +116,14 @@ class FalseClaimTypeS:
 
         self.S.update_score(self.C)
 
+    """
+    sets PRNG for `S`
+    """
+    def set_prg(self,prg):
+        assert type(prg) in {MethodType,FunctionType} 
+        self.S.prg = prg 
+        return 
+
     def score(self): 
         return self.S.score 
 
