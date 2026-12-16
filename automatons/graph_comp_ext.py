@@ -4,7 +4,7 @@ from xFS_bots.graph_models.shortest_paths import BDFSCache,DEFAULT_EDGE_COST_FUN
 from types import MethodType,FunctionType
 from morebs2.numerical_generator import prg_seqsort,prg_seqsort_ties,safe_modulo_in_range,is_vector,prg_decimal 
 from morebs2.measures import vec_to_frequency_map
-from morebs2.matrix_methods import is_valid_range
+from morebs2.matrix_methods import is_valid_range,range_intersection
 import numpy as np 
 
 def prg_next_neighbor_from_nodeset(G,nodeset,prg): 

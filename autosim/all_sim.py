@@ -21,5 +21,7 @@ def run_solution_searcher(S):
     Q = [q[2] for q in S.results]
     print("\n\nSCORES")
     for (i,q) in enumerate(Q): 
-        print("PRNG #{} --> {}".format(i,q)) 
+        print("PRNG #{} --> {},duration --> {}".format(i,q,durations[i]))  
+
+    print("\tBEST: ",S.best[-1])
     return S.results,S.best,durations

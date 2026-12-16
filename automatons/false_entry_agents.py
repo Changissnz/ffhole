@@ -346,7 +346,7 @@ class FESurface:
         weight_ranges = self.prg_weight_range_hypothesis_from_path(p,ambiguity)
 
         if hyp_type == "set": 
-            return prg_weight_range_seq_to_set__type_intersection(weight_ranges,prg)
+            return prg_weight_range_seq_to_set__type_intersection(weight_ranges,self.prg)
         return weight_ranges  
     
     #--------------------------------------------------------------------- 
