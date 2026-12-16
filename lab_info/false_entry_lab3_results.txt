@@ -1,0 +1,168 @@
+This is another lab on False Entry. The base code for this is essentially the same as 
+Lab 1, except there are an additional 20 PRNGs, for a total of 60 PRNGs. 
+
+From "false_entry_lab1_results.txt", after the line 
+
+```
+prng_seq.extend(prng_seq2)
+```, 
+
+add these lines. 
+
+```
+prg3 = deepcopy(prng_seq[-2]) 
+prng_seq3 = [prg_to_LCG_stack(prg3,3,[add,sub]) for _ in range(20)] 
+prng_seq.extend(prng_seq3) 
+```
+
+Then, run the code.
+
+#------------------------------------- CASE 1 
+
+# first, set the variables from base code to these values 
+num_nodes = 400 
+agent_hyp_type = "set"
+tstep_inaccuracy = 0.75 
+
+==============================================
+
+average duration:  1.7588628927866619
+
+
+SCORES
+PRNG #0 --> 159,duration --> 1.2513914108276367
+PRNG #1 --> 158,duration --> 1.4625811576843262
+PRNG #2 --> 160,duration --> 1.441472053527832
+PRNG #3 --> 158,duration --> 1.4084293842315674
+PRNG #4 --> 146,duration --> 1.5781753063201904
+PRNG #5 --> 158,duration --> 1.2452301979064941
+PRNG #6 --> 158,duration --> 1.2218267917633057
+PRNG #7 --> 153,duration --> 1.1947290897369385
+PRNG #8 --> 159,duration --> 1.3996148109436035
+PRNG #9 --> 161,duration --> 1.288200855255127
+PRNG #10 --> 157,duration --> 1.2347078323364258
+PRNG #11 --> 144,duration --> 1.3003277778625488
+PRNG #12 --> 154,duration --> 1.286329984664917
+PRNG #13 --> 161,duration --> 1.2020599842071533
+PRNG #14 --> 158,duration --> 1.2019014358520508
+PRNG #15 --> 147,duration --> 1.3017611503601074
+PRNG #16 --> 153,duration --> 1.211357831954956
+PRNG #17 --> 152,duration --> 1.2106385231018066
+PRNG #18 --> 161,duration --> 1.2983362674713135
+PRNG #19 --> 162,duration --> 1.193842887878418
+PRNG #20 --> 160,duration --> 1.2369790077209473
+PRNG #21 --> 148,duration --> 1.3190436363220215
+PRNG #22 --> 152,duration --> 1.2008111476898193
+PRNG #23 --> 157,duration --> 1.4949610233306885
+PRNG #24 --> 157,duration --> 1.456070899963379
+PRNG #25 --> 145,duration --> 1.634521722793579
+PRNG #26 --> 159,duration --> 2.0285422801971436
+PRNG #27 --> 159,duration --> 1.8305950164794922
+PRNG #28 --> 154,duration --> 2.4458141326904297
+PRNG #29 --> 153,duration --> 2.024829626083374
+PRNG #30 --> 157,duration --> 1.6920695304870605
+PRNG #31 --> 163,duration --> 1.6884708404541016
+PRNG #32 --> 155,duration --> 1.6897540092468262
+PRNG #33 --> 155,duration --> 1.7434518337249756
+PRNG #34 --> 155,duration --> 2.6294167041778564
+PRNG #35 --> 154,duration --> 1.8186450004577637
+PRNG #36 --> 163,duration --> 2.284984588623047
+PRNG #37 --> 148,duration --> 2.0028111934661865
+PRNG #38 --> 161,duration --> 2.0668392181396484
+PRNG #39 --> 157,duration --> 1.8712446689605713
+PRNG #40 --> 154,duration --> 2.1294937133789062
+PRNG #41 --> 154,duration --> 1.4293594360351562
+PRNG #42 --> 154,duration --> 1.5135219097137451
+PRNG #43 --> 159,duration --> 2.2951362133026123
+PRNG #44 --> 158,duration --> 1.8840360641479492
+PRNG #45 --> 151,duration --> 2.8738269805908203
+PRNG #46 --> 151,duration --> 2.3911759853363037
+PRNG #47 --> 157,duration --> 1.7354564666748047
+PRNG #48 --> 159,duration --> 2.7466700077056885
+PRNG #49 --> 142,duration --> 2.388460397720337
+PRNG #50 --> 153,duration --> 2.2425553798675537
+PRNG #51 --> 156,duration --> 2.426006317138672
+PRNG #52 --> 157,duration --> 2.5876567363739014
+PRNG #53 --> 156,duration --> 2.292405128479004
+PRNG #54 --> 158,duration --> 2.0337257385253906
+PRNG #55 --> 159,duration --> 2.726680040359497
+PRNG #56 --> 159,duration --> 2.3716137409210205
+PRNG #57 --> 157,duration --> 1.8752834796905518
+PRNG #58 --> 167,duration --> 1.9002199172973633
+PRNG #59 --> 159,duration --> 1.5957190990447998
+        BEST:  167
+
+#------------------------------------- CASE 2 
+
+# first, set the variables from base code to these values 
+num_nodes = 400 
+agent_hyp_type = "seq"
+tstep_inaccuracy = 0.75 
+
+==============================================
+
+average duration:  1.784427809715271
+
+
+SCORES
+PRNG #0 --> 153,duration --> 1.277587890625
+PRNG #1 --> 163,duration --> 1.5834622383117676
+PRNG #2 --> 158,duration --> 2.2009949684143066
+PRNG #3 --> 155,duration --> 1.592742681503296
+PRNG #4 --> 165,duration --> 2.5509395599365234
+PRNG #5 --> 164,duration --> 1.9318454265594482
+PRNG #6 --> 162,duration --> 1.8856334686279297
+PRNG #7 --> 162,duration --> 1.5086724758148193
+PRNG #8 --> 162,duration --> 1.7362961769104004
+PRNG #9 --> 149,duration --> 1.7927992343902588
+PRNG #10 --> 168,duration --> 2.5155439376831055
+PRNG #11 --> 163,duration --> 1.8332815170288086
+PRNG #12 --> 158,duration --> 2.292998790740967
+PRNG #13 --> 149,duration --> 1.9894633293151855
+PRNG #14 --> 161,duration --> 2.253676652908325
+PRNG #15 --> 168,duration --> 1.7475650310516357
+PRNG #16 --> 151,duration --> 2.136803388595581
+PRNG #17 --> 155,duration --> 1.2738738059997559
+PRNG #18 --> 166,duration --> 1.5232033729553223
+PRNG #19 --> 157,duration --> 2.2956149578094482
+PRNG #20 --> 155,duration --> 1.8915996551513672
+PRNG #21 --> 154,duration --> 2.991081953048706
+PRNG #22 --> 151,duration --> 2.216175079345703
+PRNG #23 --> 157,duration --> 1.718353033065796
+PRNG #24 --> 147,duration --> 2.618967294692993
+PRNG #25 --> 153,duration --> 2.3761045932769775
+PRNG #26 --> 153,duration --> 2.2032065391540527
+PRNG #27 --> 161,duration --> 2.6622180938720703
+PRNG #28 --> 159,duration --> 2.564972400665283
+PRNG #29 --> 153,duration --> 2.1797842979431152
+PRNG #30 --> 147,duration --> 1.8781342506408691
+PRNG #31 --> 155,duration --> 2.6511974334716797
+PRNG #32 --> 155,duration --> 2.141030788421631
+PRNG #33 --> 145,duration --> 2.0609049797058105
+PRNG #34 --> 154,duration --> 2.260119915008545
+PRNG #35 --> 156,duration --> 1.52931809425354
+PRNG #36 --> 156,duration --> 1.3845620155334473
+PRNG #37 --> 145,duration --> 1.301403522491455
+PRNG #38 --> 157,duration --> 1.35581374168396
+PRNG #39 --> 166,duration --> 1.3504133224487305
+PRNG #40 --> 158,duration --> 1.5359210968017578
+PRNG #41 --> 167,duration --> 1.3136773109436035
+PRNG #42 --> 153,duration --> 1.3181512355804443
+PRNG #43 --> 157,duration --> 1.335226058959961
+PRNG #44 --> 144,duration --> 1.3067193031311035
+PRNG #45 --> 163,duration --> 1.368638515472412
+PRNG #46 --> 137,duration --> 1.473055362701416
+PRNG #47 --> 160,duration --> 1.3812015056610107
+PRNG #48 --> 159,duration --> 1.404376745223999
+PRNG #49 --> 160,duration --> 1.357020378112793
+PRNG #50 --> 160,duration --> 1.5342974662780762
+PRNG #51 --> 158,duration --> 1.5247881412506104
+PRNG #52 --> 165,duration --> 1.4536502361297607
+PRNG #53 --> 155,duration --> 1.5400736331939697
+PRNG #54 --> 160,duration --> 1.3111600875854492
+PRNG #55 --> 146,duration --> 1.317859172821045
+PRNG #56 --> 163,duration --> 1.329207181930542
+PRNG #57 --> 163,duration --> 1.3863348960876465
+PRNG #58 --> 156,duration --> 1.3116941452026367
+PRNG #59 --> 155,duration --> 1.3042562007904053
+        BEST:  168
