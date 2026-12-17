@@ -1,0 +1,29 @@
+
+#------------------------------------ BASE CODE 
+
+from autosim.all_sim import * 
+
+num_swarm_agents = 20  
+num_answers = 10 
+
+prg = prg__LCG(4551.52,-2253.2,563.44,31449.65) 
+prg2 = prg__LCG(-274.52,1653.2,1563.44,-55449.65) 
+
+prg = merge_two_prgs(prg,prg2,add) 
+prg2 = deepcopy(prg) 
+
+F = FalseQuestionTypeDD.generate_instance(num_swarm_agents,num_answers,prg,verbose=False)
+
+
+prng_seq = prg_to_prg__LCG_sequence__v2(prg2,40,[1.5,3+1/7]) 
+prng_seq2 = [prg_to_LCG_stack(prg2,3,[add,sub]) for _ in range(40)] 
+prng_seq.extend(prng_seq2)
+
+num_iter = 20 
+
+agent_idn = ? 
+swarm_score_type = ? 
+
+S = solution_searcher_for_FQDD(F,prng_seq,num_iter,agent_idn,swarm_score_type)
+
+run_solution_searcher(S)
