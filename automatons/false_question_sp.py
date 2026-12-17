@@ -43,7 +43,7 @@ NOTE: see description of class<FQSubjectTypeSP> in file<false_question_agents_sp
       of m <NodePath>s is its hypothesis on the label set of `c`. The <StateInductionTypeMFUC> 
       is the process that `Q` uses for frequency analysis. In the case where question `c` 
       has already been marked as certain in answer, `Q` chooses that respective label 
-      set marked certain instead of the most frequency label set, calculated through 
+      set marked certain instead of the most frequent label set, calculated through 
       the <NodePath>s it receives from `S`. 
 
 The current hypothesis H_h of `Q` on the hidden state of `S` (M_t of T) is the determinant 
@@ -252,7 +252,8 @@ class FalseQuestionTypeSP:
           more complex PRNGs. 
     """ 
     @staticmethod 
-    def generate_std_instance(initial_q_hypothesis_correct_ratio,prg,act_function_type:int=1): 
+    def generate_std_instance(initial_q_hypothesis_correct_ratio,prg,act_function_type:int=1,\
+        initial_hyp_is_static:bool=False): 
         assert act_function_type in {1,2}
 
         # generate the DAG secret 
@@ -293,6 +294,6 @@ class FalseQuestionTypeSP:
         #       from `prg`. 
         num_lcgs = modulo_in_range(int(prg()),[4,8])
         prg2 = prg_to_LCG_stack(prg,num_lcgs,[add,sub])
-        Q = FQQuestionerTypeSP(cat_set,initial_hs_hyp,prg2) 
+        Q = FQQuestionerTypeSP(cat_set,initial_hs_hyp,prg2,initial_hyp_is_static) 
 
         return FalseQuestionTypeSP(Q,subject,A,op)

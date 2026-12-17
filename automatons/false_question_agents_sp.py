@@ -289,9 +289,11 @@ Questioner objective is of two parts:
 """
 class FQQuestionerTypeSP: 
 
-    def __init__(self,category_set:set,initial_hs_hyp:defaultdict,prg):  
+    def __init__(self,category_set:set,initial_hs_hyp:defaultdict,prg,\
+        initial_hyp_is_static:bool=False):
 
         assert type(prg) in {MethodType,FunctionType}
+        assert type(initial_hyp_is_static) == bool 
 
         # used for hypotheses on subject's activity 
         self.act_hyp = HypothesisContainerTypeGP(num_paths_per_tail_node=1) 
@@ -302,6 +304,12 @@ class FQQuestionerTypeSP:
 
         # used for Hidden State hypotheses
         self.hs_hyp_mach = StateInductionTypeMFUC(category_set,initial_hs_hyp)
+
+        if initial_hyp_is_static: 
+            C = {k:True for k in initial_hs_hyp.keys()} 
+            self.hs_hyp_mach.update_certainty(C) 
+
+
         self.prg = prg   
 
         # variables used to store contextual information for every 

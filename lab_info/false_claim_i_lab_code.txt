@@ -1,0 +1,27 @@
+#----------------------------------------- BASE CODE 
+
+from autosim.all_sim import * 
+
+label_seq = [str(i) for i in range(10,16)] 
+form_type = ?
+delta_mult = 3.2 
+trust = ? 
+
+prg = prg__LCG(751.52,-253.2,169.44,31449.111) 
+prg2 = prg__LCG(-851.52,-113.2,269.44,-21449.111) 
+prg = merge_two_prgs(prg,prg2,add)
+prg_ = deepcopy(prg) 
+
+constant_trust = ?  
+
+F = FalseClaimTypeI.generate_instance(label_seq,form_type,delta_mult,trust,prg,\
+    constant_trust,verbose=False)
+
+prng_seq = [prg_to_LCG_stack(prg_,4,[add,sub]) for _ in range(50)] 
+
+num_iter = 200 
+agent_idn = ? 
+
+S = solution_searcher_for_FC(F,prng_seq,num_iter,agent_idn)
+
+run_solution_searcher(S)
