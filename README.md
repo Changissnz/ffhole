@@ -36,3 +36,7 @@ topics.
     - [tested] Type AR: Action-Relational 
     - [tested] Type S: Speculative 
 - [pending] False Support 
+
+## Demonstrating the Problems 
+
+See folder `lab_info` for results from PRNG solution searches on these problems. 

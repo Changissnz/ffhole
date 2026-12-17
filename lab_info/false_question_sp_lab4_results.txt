@@ -1,0 +1,106 @@
+Using the code from the file "false_question_sp_lab_code.txt", change line 3 
+
+```
+initial_q_hypothesis_correct_ratio = 0.1 
+```, 
+
+line 13 to 
+
+```
+act_function_type = 1 
+```, 
+
+and lines 22-23 to 
+
+```
+agent_idn = "subject"
+obj_type = 1 
+```. 
+
+#--------------------------------------- RESULTS 
+
+average duration:  13.54585879445076
+
+
+SCORES
+PRNG #0 --> 3,duration --> 15.145604848861694
+PRNG #1 --> 2,duration --> 11.796422243118286
+PRNG #2 --> 3,duration --> 13.855581045150757
+PRNG #3 --> 2,duration --> 16.378273010253906
+PRNG #4 --> 2,duration --> 18.756736755371094
+PRNG #5 --> 2,duration --> 13.859680414199829
+PRNG #6 --> 2,duration --> 13.858131170272827
+PRNG #7 --> 3,duration --> 17.79078984260559
+PRNG #8 --> 4,duration --> 12.31758189201355
+PRNG #9 --> 6,duration --> 14.147343158721924
+PRNG #10 --> 2,duration --> 13.631905555725098
+PRNG #11 --> 3,duration --> 17.070338249206543
+PRNG #12 --> 2,duration --> 16.138651609420776
+PRNG #13 --> 3,duration --> 18.034465312957764
+PRNG #14 --> 2,duration --> 18.135613203048706
+PRNG #15 --> 4,duration --> 24.291528940200806
+PRNG #16 --> 5,duration --> 32.97973918914795
+PRNG #17 --> 2,duration --> 22.456578493118286
+PRNG #18 --> 2,duration --> 18.392058849334717
+PRNG #19 --> 3,duration --> 23.031103372573853
+PRNG #20 --> 3,duration --> 14.270412683486938
+PRNG #21 --> 2,duration --> 13.705722570419312
+PRNG #22 --> 3,duration --> 11.422498941421509
+PRNG #23 --> 2,duration --> 11.733827829360962
+PRNG #24 --> 3,duration --> 11.816990613937378
+PRNG #25 --> 3,duration --> 11.76521921157837
+PRNG #26 --> 3,duration --> 24.14454436302185
+PRNG #27 --> 3,duration --> 14.842462062835693
+PRNG #28 --> 3,duration --> 14.962788581848145
+PRNG #29 --> 2,duration --> 12.14179253578186
+PRNG #30 --> 3,duration --> 9.8359534740448
+PRNG #31 --> 3,duration --> 11.922780990600586
+PRNG #32 --> 10,duration --> 10.423259735107422
+PRNG #33 --> 1,duration --> 16.79131054878235
+PRNG #34 --> 2,duration --> 14.173279285430908
+PRNG #35 --> 4,duration --> 17.219299793243408
+PRNG #36 --> 5,duration --> 15.21347951889038
+PRNG #37 --> 3,duration --> 13.68266773223877
+PRNG #38 --> 4,duration --> 12.752691745758057
+PRNG #39 --> 3,duration --> 9.948925733566284
+PRNG #40 --> 2,duration --> 9.214525699615479
+PRNG #41 --> 3,duration --> 9.955081701278687
+PRNG #42 --> 2,duration --> 13.321605682373047
+PRNG #43 --> 1,duration --> 13.546755313873291
+PRNG #44 --> 6,duration --> 11.913831949234009
+PRNG #45 --> 1,duration --> 9.8666090965271
+PRNG #46 --> 3,duration --> 12.143124103546143
+PRNG #47 --> 1,duration --> 11.570823907852173
+PRNG #48 --> 4,duration --> 9.976392269134521
+PRNG #49 --> 3,duration --> 9.993614673614502
+PRNG #50 --> 2,duration --> 9.666064262390137
+PRNG #51 --> 5,duration --> 11.53432559967041
+PRNG #52 --> 2,duration --> 10.230568170547485
+PRNG #53 --> 1,duration --> 10.363579273223877
+PRNG #54 --> 1,duration --> 9.534957647323608
+PRNG #55 --> 3,duration --> 11.160247564315796
+PRNG #56 --> 2,duration --> 10.720463752746582
+PRNG #57 --> 2,duration --> 10.52845573425293
+PRNG #58 --> 4,duration --> 9.4624764919281
+PRNG #59 --> 11,duration --> 10.342621564865112
+PRNG #60 --> 3,duration --> 9.396487474441528
+PRNG #61 --> 2,duration --> 10.578211545944214
+PRNG #62 --> 2,duration --> 9.849697589874268
+PRNG #63 --> 2,duration --> 11.244894027709961
+PRNG #64 --> 3,duration --> 9.915253400802612
+PRNG #65 --> 3,duration --> 10.543140888214111
+PRNG #66 --> 1,duration --> 11.123418092727661
+PRNG #67 --> 3,duration --> 9.365488290786743
+PRNG #68 --> 2,duration --> 9.96426510810852
+PRNG #69 --> 2,duration --> 9.589681386947632
+PRNG #70 --> 2,duration --> 9.055867433547974
+PRNG #71 --> 1,duration --> 9.562332391738892
+PRNG #72 --> 2,duration --> 12.312997817993164
+PRNG #73 --> 2,duration --> 15.299954652786255
+PRNG #74 --> 2,duration --> 19.490817070007324
+PRNG #75 --> 4,duration --> 13.87083625793457
+PRNG #76 --> 5,duration --> 12.859534740447998
+PRNG #77 --> 3,duration --> 13.992460250854492
+PRNG #78 --> 2,duration --> 16.64015817642212
+PRNG #79 --> 3,duration --> 19.129047393798828
+        BEST:  1

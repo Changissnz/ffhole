@@ -1,0 +1,27 @@
+#------------------------------------ BASE CODE 
+
+initial_q_hypothesis_correct_ratio = ?  
+
+prg = prg__LCG(4551.52,-2253.2,563.44,31449.111) 
+prg2 = prg__LCG(-274.52,1653.2,1563.44,-55449.333) 
+prg3 = prg__LCG(-354.52,653.2,463.44,17478.666) 
+
+prg = merge_two_prgs(prg,prg2,add) 
+prg = merge_two_prgs(prg,prg3,add) 
+prg2 = deepcopy(prg) 
+
+act_function_type = ? 
+
+F = FalseQuestionTypeSP.generate_std_instance(initial_q_hypothesis_correct_ratio,prg,\
+    act_function_type=act_function_type)
+
+prng_seq = prg_to_prg__LCG_sequence__v2(prg2,40,[1.5,3+1/7]) 
+prng_seq2 = [prg_to_LCG_stack(prg2,3,[add,sub]) for _ in range(40)] 
+prng_seq.extend(prng_seq2)
+
+agent_idn = ? 
+obj_type = ? 
+
+S = solution_searcher_for_FQSP(F,prng_seq,agent_idn,obj_type)
+
+run_solution_searcher(S)
