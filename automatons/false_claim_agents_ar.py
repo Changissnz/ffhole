@@ -289,13 +289,18 @@ class FCSubjectTypeAR(FCAgentTypeAR):
     def predict_A_effect(self,claim_map):
         unique_elements = [{l} for l in self.l_intrp.label_seq] 
 
+        unique_elements2 = [] 
         for label,skew_vec in claim_map.items(): 
+            skew_vec = claim_map[label] 
             P = self.l_intrp.label_to_s_path(label,deepcopy(skew_vec),skew_direction=1)
             M = self.l_intrp.path_to_lmap(P)
 
             for v in M.values(): 
                 if v not in unique_elements: 
-                    unique_elements.append(v) 
+                    unique_elements2.append(v) 
+
+        unique_elements2 = sorted(unique_elements2) 
+        unique_elements.extend(unique_elements2)
 
         v = 0 
         num_unknown = 0 

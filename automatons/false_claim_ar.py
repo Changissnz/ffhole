@@ -246,7 +246,9 @@ class FalseClaimTypeAR:
 
         M = self.claimant.pose_claim()
         M_ = deepcopy(M)
-        for label,skew_vec in M_.items(): 
+        labelseq = sorted(M_)
+        for label in labelseq: 
+            skew_vec = M_[label] 
             self.I.update_with_s_path(label,skew_vec,skew_direction=1,add_to_chain=False) 
 
         M_ = self.claim_to_i2l_map(deepcopy(M)) 
