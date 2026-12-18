@@ -154,7 +154,7 @@ agent_info_ratio := (r_0,r_1), r_i in [0.,1.]. Ratio values specify the number o
 class FalseClaimTypeAR: 
 
     def __init__(self,C:FCClaimantTypeAR,S:FCSubjectTypeI,I:AGChainedLabelInterpreterTypeCEE,\
-        agent_info_ratio,prg,verbose:int=0): 
+        agent_info_ratio,prg,verbose:int=0,do_limit_elements:bool=True): 
 
         assert type(C) == FCClaimantTypeAR
         assert type(S) == FCSubjectTypeAR
@@ -162,6 +162,7 @@ class FalseClaimTypeAR:
         assert type(agent_info_ratio) == tuple and len(agent_info_ratio) == 2
         assert 0. <= agent_info_ratio[0] <= 1. and 0. <= agent_info_ratio[1] <= 1.
         assert type(prg) in {MethodType,FunctionType} 
+        assert type(do_limit_elements) == bool 
 
         assert C.l_intrp.label_seq == S.l_intrp.label_seq 
 
@@ -171,6 +172,7 @@ class FalseClaimTypeAR:
         self.agent_info_ratio = agent_info_ratio
         self.prg = prg 
         self.verbose = None  
+        self.do_limit_elements = do_limit_elements
 
         # element idn -> (claimant control,subject control) [sums to 1.0]
         self.e2control_map = dict() 
@@ -182,7 +184,7 @@ class FalseClaimTypeAR:
 
     def preproc(self,verbosity): 
         elements = self.I.current_elements() 
-        self.limit_elements() 
+        if self.do_limit_elements: self.limit_elements() 
         self.assign_control_to_elements(elements)
 
         self.assign_info_to_agents(set(elements),"claimant","instability") 
@@ -262,7 +264,7 @@ class FalseClaimTypeAR:
             self.process_claim_R(M_) 
 
         self.process_instability()
-        self.limit_elements()
+        if self.do_limit_elements: self.limit_elements()
 
     #-------------------------------------------- processing actions from and reactions to claim 
 
@@ -497,7 +499,7 @@ class FalseClaimTypeAR:
     @staticmethod 
     def generate_instance(label_seq,form_type,delta_mult,prg,\
         claimant_info_ratio,subject_info_ratio,claimant_rnp=(0.5,"control"),\
-        subject_rnp=(0.5,"control"),verbose:int=0): 
+        subject_rnp=(0.5,"control"),verbose:int=0,do_limit_elements:bool=True): 
 
         assert len(label_seq) == len(set(label_seq)) 
         assert len(label_seq) > 1 
@@ -523,4 +525,4 @@ class FalseClaimTypeAR:
             subject_rnp[0],subject_rnp[1],verbose=bool(verbose)) 
         ##print("Q: ",C)
         return FalseClaimTypeAR(C,S,cl_intrp,(claimant_info_ratio,subject_info_ratio),\
-            prg,verbose) 
+            prg,verbose,do_limit_elements) 

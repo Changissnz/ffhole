@@ -29,7 +29,7 @@ def sample_QuestionTypeSWPS__V22(prg,\
         proof_simulation_output_space_range=proof_simulation_output_space_range) 
 
 def sample_FalseClaimTypeAR_GULICK(claimant_info_ratio=0.5,subject_info_ratio=0.5,\
-    claimant_rnp=(0.5,"instability"),subject_rnp=(0.5,"instability")): 
+    claimant_rnp=(0.5,"instability"),subject_rnp=(0.5,"instability"),do_limit_elements=False): 
 
     label_seq = ["a","bat","came","down","everyone","faked","highness"] 
     form_type = "G"
@@ -39,4 +39,5 @@ def sample_FalseClaimTypeAR_GULICK(claimant_info_ratio=0.5,subject_info_ratio=0.
 
     return FalseClaimTypeAR.generate_instance(label_seq,form_type,\
         delta_mult,prg,claimant_info_ratio,subject_info_ratio,\
-        claimant_rnp=claimant_rnp,subject_rnp=subject_rnp,verbose=1) 
+        claimant_rnp=claimant_rnp,subject_rnp=subject_rnp,verbose=1,\
+        do_limit_elements=do_limit_elements) 
