@@ -24,6 +24,8 @@ agent_idn = "claimant"
 
 #------------------------------------------------------------
 
+## DEVELOPER'S RESULTS 
+
 average duration:  0.6881456947326661
 
 

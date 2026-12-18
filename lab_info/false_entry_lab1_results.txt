@@ -30,6 +30,8 @@ tstep_inaccuracy = 0.5
 
 ==============================================
 
+## DEVELOPER'S RESULTS 
+
 average duration:  4.522383141517639
 
 SCORES
@@ -84,6 +86,8 @@ tstep_inaccuracy = 0.5
 
 ==============================================
 
+## DEVELOPER'S RESULTS 
+
 average duration:  4.314499139785767
 
 SCORES
@@ -137,6 +141,8 @@ agent_hyp_type = "set"
 tstep_inaccuracy = 0.1 
 
 ==============================================
+
+## DEVELOPER'S RESULTS 
 
 average duration:  3.9228473365306855
 
@@ -193,6 +199,8 @@ agent_hyp_type = "seq"
 tstep_inaccuracy = 0.1 
 
 ==============================================
+
+## DEVELOPER'S RESULTS 
 
 average duration:  3.7731640696525575
 

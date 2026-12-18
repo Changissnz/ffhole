@@ -26,6 +26,8 @@ tstep_inaccuracy = 0.75
 
 ==============================================
 
+## DEVELOPER'S RESULTS 
+
 average duration:  1.7588628927866619
 
 
@@ -100,6 +102,8 @@ agent_hyp_type = "seq"
 tstep_inaccuracy = 0.75 
 
 ==============================================
+
+## DEVELOPER'S RESULTS 
 
 average duration:  1.784427809715271
 

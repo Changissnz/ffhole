@@ -20,6 +20,8 @@ obj_type = 1
 
 #--------------------------------------- RESULTS 
 
+## DEVELOPER'S RESULTS 
+
 SCORES
 PRNG #0 --> 1,duration --> 5.852102041244507
 PRNG #1 --> 2,duration --> 5.86574387550354

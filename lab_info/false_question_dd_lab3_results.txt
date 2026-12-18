@@ -7,6 +7,8 @@ swarm_score_type = "inconsistency"
 
 #--------------------------------------- RESULTS 
 
+## DEVELOPER'S RESULTS 
+
 average duration:  9.555554476380347
 
 
