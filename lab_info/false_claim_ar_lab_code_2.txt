@@ -1,0 +1,37 @@
+from autosim.all_sim import * 
+
+label_seq = [str(i) for i in range(10,16)] 
+
+form_type = "P"
+
+prg = prg__LCG(211.52,-422.5,269.44,41449.111) 
+prg2 = prg__LCG(-717.52,-321.2,343.87,-35449.111) 
+prg3 = prg__LCG(337.52,1121.2,-243.87,15449.111) 
+
+prg = merge_two_prgs(prg,prg2,add)
+prg_ = deepcopy(prg) 
+
+prg = merge_two_prgs(prg,prg3,mul)
+
+delta_mult = 2.37
+
+claimant_info_ratio = ? 
+subject_info_ratio = ? 
+
+claimant_rnp = ? 
+subject_rnp = ? 
+
+F = FalseClaimTypeAR.generate_instance(label_seq,form_type,delta_mult,prg,\
+        claimant_info_ratio,subject_info_ratio,claimant_rnp,\
+        subject_rnp,verbose=0)
+
+prng_seq = [prg_to_LCG_stack(prg_,4,[add,sub]) for _ in range(50)] 
+prng_seq2 = prg_to_prg__LCG_sequence__v2(prg_,50,[1+18/19,5-3/37])
+prng_seq.extend(prng_seq2)
+
+num_iter = 50 
+agent_idn = "subject"
+
+S = solution_searcher_for_FC(F,prng_seq,num_iter,agent_idn)
+
+run_solution_searcher(S)
