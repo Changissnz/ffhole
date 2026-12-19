@@ -1,5 +1,5 @@
 from .false_claim_agents_ar import * 
-from morebs2.numerical_generator import prg_to_LCG_stack,merge_two_prgs
+from morebs2.numerical_generator import prg_to_LCG_stack,prg_to_prg__LCG_sequence__v2,merge_two_prgs
 
 DEFAULT_FALSE_CLAIM_TYPE_AR_MAX_ELEMENTS = 14  
 
@@ -207,7 +207,7 @@ class FalseClaimTypeAR:
             d_ = round(1. - d,5)
             M_c[q_] = d 
             M_s[q_] = d_ 
-            self.e2control_map[q_] = (d,d_)  
+            self.e2control_map[q_] = (d,d_)
         return
 
     def set_prg(self,agent:str,prg):
@@ -511,9 +511,11 @@ class FalseClaimTypeAR:
 
         num_lcgs = modulo_in_range(int(prg()),[3,7]) 
         claimant_prg = prg_to_LCG_stack(prg,num_lcgs,[add,sub,add]) 
+        #claimant_prg = prg_to_prg__LCG_sequence__v2(prg,1,[2+1/17,5-1/39])[0]
 
         num_lcgs2 = modulo_in_range(int(prg()),[3,7]) 
         subject_prg = prg_to_LCG_stack(prg,num_lcgs2,[add,sub,add]) 
+        #subject_prg = prg_to_prg__LCG_sequence__v2(prg,1,[2+1/17,5-1/39])[0]
 
         iv_update_func = DEFAULT_FALSE_CLAIM_IVEC_DELTA_FUNCTION(delta_mult)
         iv_act_func = DEFAULT_FALSE_CLAIM_IVEC_ACTIVATION
